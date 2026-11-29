@@ -82,6 +82,11 @@ SPANISH_NAME_OVERRIDES = {
     "pf": "Polinesia Francesa",
     "nc": "Nueva Caledonia",
     "eh": "Sáhara Occidental",
+    "aq": "Antártida",
+    "gs": "Islas Georgias del Sur y Sandwich del Sur",
+    "tf": "Tierras Australes y Antárticas Francesas",
+    "hm": "Islas Heard y McDonald",
+    "bv": "Isla Bouvet",
 }
 
 EXTRA_ALIASES = {
@@ -120,6 +125,11 @@ EXTRA_ALIASES = {
     "do": ["RD", "Dominican Republic"],
     "cf": ["RCA", "Central African Republic"],
     "za": ["RSA", "South Africa"],
+    "aq": ["Antarctica", "Tratado Antártico"],
+    "gs": ["South Georgia", "Georgias del Sur", "Sandwich del Sur"],
+    "tf": ["TAAF", "French Southern and Antarctic Lands", "Tierras Australes Francesas"],
+    "hm": ["Heard Island", "Heard y McDonald"],
+    "bv": ["Bouvet", "Bouvet Island"],
 }
 
 # Curated visual similarity groups for "Modo Trampa"
@@ -1046,6 +1056,7 @@ REGION_MAP = {
     "Asia": "asia",
     "Africa": "africa",
     "Oceania": "oceania",
+    "Antarctic": "antarctica",
 }
 
 def extract_svg_aspect_ratio(filepath: str) -> str:

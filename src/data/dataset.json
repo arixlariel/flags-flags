@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T12:01:41Z",
+  "generatedAt": "2026-11-29T12:26:48Z",
   "minYear": 1900,
   "maxYear": 2026,
   "organizations": [
@@ -766,6 +766,40 @@
           "to": null
         }
       ]
+    },
+    {
+      "id": "aq",
+      "iso2": "aq",
+      "nameEs": "Antártida",
+      "nameEn": "Antarctica",
+      "aliases": [
+        "AQ",
+        "Antarctica",
+        "Tratado Antártico"
+      ],
+      "capitalEs": "",
+      "continent": "antarctica",
+      "subregion": "",
+      "latlng": [
+        -90.0,
+        0.0
+      ],
+      "unScope": false,
+      "existFrom": 1900,
+      "existTo": null,
+      "visualGroup": "unique",
+      "colors": [],
+      "ratio": "3:2",
+      "flags": [
+        {
+          "svg": "iso/aq.svg",
+          "from": 1900,
+          "to": null,
+          "title": "Bandera oficial de Antártida",
+          "ratio": "3:2"
+        }
+      ],
+      "memberships": []
     },
     {
       "id": "sa",
@@ -6344,6 +6378,44 @@
       ]
     },
     {
+      "id": "bv",
+      "iso2": "bv",
+      "nameEs": "Isla Bouvet",
+      "nameEn": "Bouvet Island",
+      "aliases": [
+        "BV",
+        "Bouvet",
+        "Bouvet Island",
+        "Bouvet-øya",
+        "Bouvetøya"
+      ],
+      "capitalEs": "",
+      "continent": "antarctica",
+      "subregion": "",
+      "latlng": [
+        -54.43,
+        3.4
+      ],
+      "unScope": false,
+      "existFrom": 1900,
+      "existTo": null,
+      "visualGroup": "unique",
+      "colors": [
+        "red"
+      ],
+      "ratio": "7:5",
+      "flags": [
+        {
+          "svg": "iso/bv.svg",
+          "from": 1900,
+          "to": null,
+          "title": "Bandera oficial de Isla Bouvet",
+          "ratio": "7:5"
+        }
+      ],
+      "memberships": []
+    },
+    {
       "id": "im",
       "iso2": "im",
       "nameEs": "Isla de Man",
@@ -6650,6 +6722,85 @@
           "to": null,
           "title": "Bandera oficial de Islas Feroe",
           "ratio": "7:5"
+        }
+      ],
+      "memberships": []
+    },
+    {
+      "id": "gs",
+      "iso2": "gs",
+      "nameEs": "Islas Georgias del Sur y Sandwich del Sur",
+      "nameEn": "South Georgia",
+      "aliases": [
+        "GS",
+        "Georgia del Sur y las Islas Sandwich del Sur",
+        "Georgias del Sur",
+        "Sandwich del Sur",
+        "South Georgia"
+      ],
+      "capitalEs": "King Edward Point",
+      "continent": "antarctica",
+      "subregion": "",
+      "latlng": [
+        -54.5,
+        -37.0
+      ],
+      "unScope": false,
+      "existFrom": 1900,
+      "existTo": null,
+      "visualGroup": "unique",
+      "colors": [
+        "blue",
+        "green",
+        "orange",
+        "red",
+        "yellow"
+      ],
+      "ratio": "2:1",
+      "flags": [
+        {
+          "svg": "iso/gs.svg",
+          "from": 1900,
+          "to": null,
+          "title": "Bandera oficial de Islas Georgias del Sur y Sandwich del Sur",
+          "ratio": "2:1"
+        }
+      ],
+      "memberships": []
+    },
+    {
+      "id": "hm",
+      "iso2": "hm",
+      "nameEs": "Islas Heard y McDonald",
+      "nameEn": "Heard Island and McDonald Islands",
+      "aliases": [
+        "HM",
+        "Heard Island",
+        "Heard y McDonald"
+      ],
+      "capitalEs": "",
+      "continent": "antarctica",
+      "subregion": "",
+      "latlng": [
+        -53.1,
+        72.52
+      ],
+      "unScope": false,
+      "existFrom": 1900,
+      "existTo": null,
+      "visualGroup": "unique",
+      "colors": [
+        "blue",
+        "red"
+      ],
+      "ratio": "2:1",
+      "flags": [
+        {
+          "svg": "iso/hm.svg",
+          "from": 1900,
+          "to": null,
+          "title": "Bandera oficial de Islas Heard y McDonald",
+          "ratio": "2:1"
         }
       ],
       "memberships": []
@@ -13583,6 +13734,46 @@
           "to": null,
           "title": "Bandera oficial de Territorio Británico del Océano Índico",
           "ratio": "2:1"
+        }
+      ],
+      "memberships": []
+    },
+    {
+      "id": "tf",
+      "iso2": "tf",
+      "nameEs": "Tierras Australes y Antárticas Francesas",
+      "nameEn": "French Southern and Antarctic Lands",
+      "aliases": [
+        "French Southern Territories",
+        "French Southern and Antarctic Lands",
+        "TAAF",
+        "TF",
+        "Territorio del Francés Tierras australes y antárticas",
+        "Tierras Australes Francesas"
+      ],
+      "capitalEs": "Port-aux-Français",
+      "continent": "antarctica",
+      "subregion": "",
+      "latlng": [
+        -49.25,
+        69.17
+      ],
+      "unScope": false,
+      "existFrom": 1900,
+      "existTo": null,
+      "visualGroup": "unique",
+      "colors": [
+        "blue",
+        "red"
+      ],
+      "ratio": "3:2",
+      "flags": [
+        {
+          "svg": "iso/tf.svg",
+          "from": 1900,
+          "to": null,
+          "title": "Bandera oficial de Tierras Australes y Antárticas Francesas",
+          "ratio": "3:2"
         }
       ],
       "memberships": []

@@ -1,4 +1,4 @@
-export type ContinentId = 'all' | 'europe' | 'americas' | 'asia' | 'africa' | 'oceania';
+export type ContinentId = 'all' | 'europe' | 'americas' | 'asia' | 'africa' | 'oceania' | 'antarctica';
 
 export type SovereigntyScope = 'un' | 'all';
 

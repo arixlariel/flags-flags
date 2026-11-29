@@ -112,7 +112,6 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
     [dataset.entities, dataset.maxYear],
   );
 
-  // If launched straight from the Museum modal for a specific country
   useEffect(() => {
     if (!preselectedCountryId) return;
     const found = dataset.entities.find((e) => e.id === preselectedCountryId);
@@ -168,15 +167,15 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
 
     return (
       <div className="space-y-5">
-        {/* Hero Global ChronoFlag Card */}
-        <section className="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border border-indigo-500/30 p-6 sm:p-8 text-white shadow-lg">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <section className="rounded-2xl bg-[#141923] dark:bg-[#111726] border-[1.5px] border-[#141923] dark:border-slate-700 shadow-stamp dark:shadow-stamp-dark overflow-hidden text-[#FFFDF8]">
+          <div className="heraldic-ribbon w-full" aria-hidden="true" />
+          <div className="p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="max-w-xl">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30 mb-3">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-mono text-xs font-bold bg-[#E5A00D]/20 text-[#FCD34D] border border-[#E5A00D]/40 mb-3">
                 <Clock className="w-3.5 h-3.5" />
-                <span>ChronoFlag · Adivina la época exacta</span>
+                <span>CHRONOFLAG · ADIVINA LA ÉPOCA EXACTA</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
                 ¿En qué año ondeó esta bandera?
               </h1>
               <p className="text-sm text-slate-300 mt-2 leading-relaxed">
@@ -185,8 +184,8 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
                 te acerques al año de adopción, mayor puntuación.
               </p>
               {stats.chronoBestScore > 0 && (
-                <p className="text-xs font-mono text-amber-300 mt-3">
-                  Tu récord ChronoFlag: {stats.chronoBestScore.toLocaleString('es-ES')} pts
+                <p className="text-xs font-mono text-[#FCD34D] mt-3">
+                  RÉCORD PERSONAL: {stats.chronoBestScore.toLocaleString('es-ES')} PTS
                 </p>
               )}
             </div>
@@ -195,7 +194,7 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
               <button
                 type="button"
                 onClick={() => startGlobalChrono(10)}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm bg-indigo-500 hover:bg-indigo-400 text-white shadow-lg transition-all"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-display font-bold text-sm bg-[#D93829] hover:bg-[#B91C1C] text-white border border-white/20 shadow-md transition-all"
               >
                 <Globe2 className="w-4 h-4" />
                 <span>Mix Mundial (10 rondas)</span>
@@ -204,26 +203,23 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
               <button
                 type="button"
                 onClick={() => startGlobalChrono(20)}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-xs bg-white/10 hover:bg-white/15 text-slate-100 border border-white/15 transition-all"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-mono font-bold text-xs bg-white/10 hover:bg-white/15 text-slate-100 border border-white/15 transition-all"
               >
-                <span>Maratón Mundial (20 rondas)</span>
+                <span>MARATÓN MUNDIAL (20 RONDAS)</span>
               </button>
             </div>
           </div>
         </section>
 
-        {/* Per-Country ChronoFlag Picker (3+ historical flags) */}
-        <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#111622] p-5 shadow-sm">
-          <div className="flex items-center justify-between gap-2 mb-4">
-            <div>
-              <h2 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                <History className="w-4 h-4 text-amber-500" />
-                <span>Especiales por país (3 a 6 banderas históricas)</span>
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Elige un país y adivina el año exacto de cada una de sus banderas a lo largo de la historia.
-              </p>
-            </div>
+        <section className="atelier-card rounded-2xl p-5">
+          <div className="mb-4">
+            <h2 className="font-display text-base font-bold text-[#141923] dark:text-white flex items-center gap-2">
+              <History className="w-4 h-4 text-[#D93829] dark:text-[#F04E3E]" />
+              <span>Especiales por país (3 a 7 banderas históricas)</span>
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+              Elige un país y adivina el año exacto de cada una de sus banderas a lo largo de la historia.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -232,7 +228,7 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
                 key={country.id}
                 type="button"
                 onClick={() => startCountryChrono(country)}
-                className="group p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 hover:border-indigo-400 dark:hover:border-indigo-500 text-left flex items-center gap-3.5 transition-all"
+                className="group p-3.5 rounded-xl border-[1.5px] border-[#141923]/12 dark:border-slate-800 bg-[#F3EFE6]/55 dark:bg-slate-900/40 hover:border-[#141923] dark:hover:border-[#F04E3E] hover:-translate-y-0.5 text-left flex items-center gap-3.5 transition-all"
               >
                 <div className="w-16 shrink-0 flex items-center justify-center">
                   <FlagFrame
@@ -243,21 +239,21 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="font-bold text-sm text-slate-900 dark:text-white truncate">
+                  <div className="font-display font-bold text-sm text-[#141923] dark:text-white truncate">
                     {country.nameEs}
                   </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                  <div className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
                     {country.flags.length} banderas · {country.flags[0].from}–{country.flags[country.flags.length - 1].to ?? 'hoy'}
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition-all shrink-0" />
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#D93829] group-hover:translate-x-0.5 transition-all shrink-0" />
               </button>
             ))}
           </div>
 
           {pairCountries.length > 0 && (
-            <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2.5">
+            <div className="mt-5 pt-4 border-t border-[#141923]/10 dark:border-slate-800">
+              <h3 className="font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-slate-500 mb-2.5">
                 También con cambios históricos ({pairCountries.length} países)
               </h3>
               <div className="flex flex-wrap gap-1.5">
@@ -266,9 +262,9 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
                     key={c.id}
                     type="button"
                     onClick={() => startCountryChrono(c)}
-                    className="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition-colors"
+                    className="px-2.5 py-1 rounded-lg text-xs font-bold border border-[#141923]/12 dark:border-slate-800 bg-[#F3EFE6]/65 dark:bg-slate-900/60 text-[#141923] dark:text-slate-300 hover:border-[#D93829] transition-colors"
                   >
-                    {c.nameEs} ({c.flags.length})
+                    {c.nameEs} <span className="font-mono opacity-60">({c.flags.length})</span>
                   </button>
                 ))}
               </div>
@@ -289,16 +285,17 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
 
     return (
       <div className="max-w-3xl mx-auto space-y-5">
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-6 sm:p-8 text-center shadow-sm">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 mb-3">
+        <section className="atelier-card rounded-2xl p-6 sm:p-8 text-center">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-mono text-xs font-bold bg-[#E5A00D]/20 text-[#92400E] dark:text-amber-300 border border-[#C88212]/35 mb-3">
             <Award className="w-3.5 h-3.5" />
-            <span>ChronoFlag · {sessionTitle}</span>
+            <span>CHRONOFLAG · {sessionTitle.toUpperCase()}</span>
           </div>
-          <div className="text-4xl sm:text-5xl font-extrabold font-mono text-slate-900 dark:text-white">
-            {totalPoints.toLocaleString('es-ES')} <span className="text-xl text-slate-400">/ {maxPoints.toLocaleString('es-ES')}</span>
+          <div className="font-display text-4xl sm:text-5xl font-bold text-[#141923] dark:text-white">
+            {totalPoints.toLocaleString('es-ES')}{' '}
+            <span className="text-xl text-slate-400">/ {maxPoints.toLocaleString('es-ES')}</span>
           </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">
-            Precisión histórica del <strong className="text-slate-800 dark:text-slate-200">{pct}%</strong>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-2">
+            Precisión histórica del <strong className="text-[#141923] dark:text-white">{pct}%</strong>
           </p>
 
           <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -312,7 +309,7 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
                   startGlobalChrono(rounds.length);
                 }
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-500 text-white"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-[#D93829] hover:bg-[#B91C1C] text-white border border-[#141923] shadow-stamp-sm dark:shadow-none"
             >
               <RefreshCw className="w-4 h-4" />
               <span>Repetir</span>
@@ -320,36 +317,36 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
             <button
               type="button"
               onClick={() => setPhase('setup')}
-              className="px-5 py-2.5 rounded-xl font-bold text-sm border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+              className="px-5 py-2.5 rounded-xl font-bold text-sm border-[1.5px] border-[#141923]/20 dark:border-slate-700 text-[#141923] dark:text-slate-200 hover:bg-[#F3EFE6] dark:hover:bg-slate-800"
             >
               Elegir otro país o mix
             </button>
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-4 sm:p-5 space-y-2.5 shadow-sm">
+        <section className="atelier-card rounded-2xl p-4 sm:p-5 space-y-2.5">
           {logs.map((entry, i) => (
             <div
               key={`${entry.round.entity.id}-${entry.round.flag.from}-${i}`}
-              className="flex flex-col sm:flex-row sm:items-center gap-3 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40"
+              className="flex flex-col sm:flex-row sm:items-center gap-3 p-3 rounded-xl border border-[#141923]/12 dark:border-slate-800 bg-[#F3EFE6]/55 dark:bg-slate-900/40"
             >
               <div className="w-20 shrink-0 flex items-center justify-center">
                 <FlagFrame svg={entry.round.flag.svg} alt={entry.round.flag.title} size="xs" />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="font-bold text-sm text-slate-900 dark:text-white">
+                <div className="font-display font-bold text-sm text-[#141923] dark:text-white">
                   {entry.round.entity.nameEs} · {entry.round.flag.title}
                 </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
+                <div className="text-xs text-slate-600 dark:text-slate-400">
                   Vigencia real:{' '}
-                  <strong className="font-mono text-slate-700 dark:text-slate-200">
+                  <strong className="font-mono text-[#141923] dark:text-slate-200">
                     {entry.round.flag.from}–{entry.round.flag.to ?? 'hoy'}
                   </strong>{' '}
                   · Tu apuesta: <strong className="font-mono">{entry.guessedYear}</strong>
                   {entry.exactWindow ? ' (¡en ventana exacta!)' : ` (${entry.yearsOff} años de diferencia)`}
                 </div>
               </div>
-              <div className="font-mono text-sm font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">
+              <div className="font-mono text-sm font-extrabold text-[#D93829] dark:text-[#F04E3E] shrink-0">
                 +{entry.points} pts
               </div>
             </div>
@@ -377,55 +374,52 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
         <button
           type="button"
           onClick={() => setPhase('setup')}
-          className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+          className="font-mono text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-[#D93829]"
         >
-          ← Volver a ChronoFlag
+          ← VOLVER A CHRONOFLAG
         </button>
         <div className="flex items-center gap-3 font-mono text-xs font-bold">
-          <span className="text-slate-500 dark:text-slate-400">
-            Ronda {idx + 1} / {rounds.length}
+          <span className="text-slate-600 dark:text-slate-400">
+            RONDA {idx + 1} / {rounds.length}
           </span>
-          <span className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
-            {runningTotal.toLocaleString('es-ES')} pts
+          <span className="px-2.5 py-1 rounded-lg bg-[#141923] dark:bg-[#D93829] text-[#FFFDF8]">
+            {runningTotal.toLocaleString('es-ES')} PTS
           </span>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] overflow-hidden shadow-sm">
-        {/* Flag Stage */}
-        <div className="flag-canvas-surface px-6 py-8 flex flex-col items-center justify-center border-b border-slate-100 dark:border-slate-800">
+      <div className="atelier-card rounded-2xl overflow-hidden">
+        <div className="flag-canvas-surface px-6 py-8 flex flex-col items-center justify-center border-b border-[#141923]/10 dark:border-slate-800">
           <div className="mb-4 text-center">
-            <span className="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#D93829] dark:text-[#F04E3E]">
               {CONTINENT_LABELS[currentRound.entity.continent]}
             </span>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#141923] dark:text-white">
               {currentRound.entity.nameEs}
             </h2>
           </div>
           <FlagFrame svg={currentRound.flag.svg} alt={currentRound.entity.nameEs} size="xl" eager />
         </div>
 
-        {/* Year Guesser Controls */}
         <div className="p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="font-mono text-[11px] font-bold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">
                 ¿En qué año estuvo vigente esta bandera?
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                 Mueve el selector hasta el año aproximado (1.000 pts si clavas el año de adopción).
               </p>
             </div>
-            <div className="font-mono text-2xl sm:text-3xl font-extrabold px-3.5 py-1 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white">
+            <div className="font-mono text-2xl sm:text-3xl font-extrabold px-3.5 py-1 rounded-xl bg-[#141923] dark:bg-[#D93829] text-[#FFFDF8] border border-[#141923] shadow-stamp-sm dark:shadow-none">
               {guessYear}
             </div>
           </div>
 
-          {/* Slider or Visual Reveal Bar */}
           {!submitted ? (
             <div className="space-y-2">
               <div className="flex items-center gap-3">
-                <span className="font-mono text-xs text-slate-400 w-10">{sliderMin}</span>
+                <span className="font-mono text-xs font-bold text-slate-500 w-10">{sliderMin}</span>
                 <input
                   type="range"
                   min={sliderMin}
@@ -435,7 +429,7 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
                   onChange={(e) => setGuessYear(Number(e.target.value))}
                   className="timeline-slider flex-1"
                 />
-                <span className="font-mono text-xs text-slate-400 w-10 text-right">{sliderMax}</span>
+                <span className="font-mono text-xs font-bold text-slate-500 w-10 text-right">{sliderMax}</span>
               </div>
 
               <div className="flex items-center justify-between pt-2">
@@ -447,7 +441,7 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
                       onClick={() =>
                         setGuessYear((y) => Math.max(sliderMin, Math.min(sliderMax, y + delta)))
                       }
-                      className="px-2.5 py-1 rounded-lg font-mono text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-indigo-400"
+                      className="px-2.5 py-1 rounded-lg font-mono text-xs font-bold border border-[#141923]/15 dark:border-slate-700 bg-[#F3EFE6] dark:bg-slate-900 text-[#141923] dark:text-slate-300 hover:border-[#D93829]"
                     >
                       {delta > 0 ? `+${delta}` : delta}
                     </button>
@@ -457,7 +451,7 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
                 <button
                   type="button"
                   onClick={handleConfirm}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-display font-bold text-sm bg-[#D93829] hover:bg-[#B91C1C] text-white border border-[#141923] shadow-stamp-sm dark:shadow-none transition-colors"
                 >
                   <Target className="w-4 h-4" />
                   <span>Confirmar {guessYear}</span>
@@ -467,42 +461,40 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
           ) : (
             lastScore && (
               <div className="space-y-4">
-                {/* Visual Timeline Bar comparing real active era vs guess */}
                 <div>
-                  <div className="relative h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-visible">
+                  <div className="relative h-4 rounded-full bg-[#E2DDD0] dark:bg-slate-800 overflow-visible">
                     <div
-                      className="absolute top-0 bottom-0 rounded-full bg-emerald-500/80"
+                      className="absolute top-0 bottom-0 rounded-full bg-[#15803D]"
                       style={{ left: `${windowLeftPct}%`, width: `${windowWidthPct}%` }}
                       title={`Vigencia real: ${currentRound.flag.from}–${currentRound.flag.to ?? 'hoy'}`}
                     />
                     <div
-                      className="absolute -top-1.5 w-3.5 h-7 rounded-full bg-indigo-600 dark:bg-white border-2 border-white dark:border-slate-900 shadow-md -translate-x-1/2"
+                      className="absolute -top-1.5 w-3.5 h-7 rounded-md bg-[#D93829] border-2 border-[#141923] dark:border-white shadow-md -translate-x-1/2"
                       style={{ left: `${guessPct}%` }}
                       title={`Tu apuesta: ${guessYear}`}
                     />
                   </div>
-                  <div className="flex justify-between font-mono text-[11px] text-slate-400 mt-1.5">
+                  <div className="flex justify-between font-mono text-[11px] text-slate-500 mt-1.5">
                     <span>{sliderMin}</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                    <span className="text-[#15803D] dark:text-emerald-400 font-bold">
                       Vigencia real: {currentRound.flag.from}–{currentRound.flag.to ?? 'hoy'}
                     </span>
                     <span>{sliderMax}</span>
                   </div>
                 </div>
 
-                {/* Result Box */}
                 <div
-                  className={`rounded-xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                  className={`rounded-xl p-4 border-[1.5px] flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                     lastScore.exactWindow
-                      ? 'border-emerald-300 dark:border-emerald-500/35 bg-emerald-50/80 dark:bg-emerald-500/10'
-                      : 'border-amber-300 dark:border-amber-500/35 bg-amber-50/80 dark:bg-amber-500/10'
+                      ? 'border-[#15803D]/50 bg-emerald-50/90 dark:bg-emerald-500/10'
+                      : 'border-[#C88212]/50 bg-amber-50/90 dark:bg-amber-500/10'
                   }`}
                 >
                   <div>
-                    <div className="flex items-center gap-2 font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                    <div className="flex items-center gap-2 font-display font-bold text-sm sm:text-base text-[#141923] dark:text-white flex-wrap">
                       <CheckCircle2
                         className={`w-5 h-5 shrink-0 ${
-                          lastScore.exactWindow ? 'text-emerald-600' : 'text-amber-600'
+                          lastScore.exactWindow ? 'text-[#15803D]' : 'text-[#C88212]'
                         }`}
                       />
                       <span>
@@ -512,11 +504,11 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
                             ? '¡Dentro del periodo exacto!'
                             : `A ${lastScore.yearsOff} ${lastScore.yearsOff === 1 ? 'año' : 'años'} de la época real`}
                       </span>
-                      <span className="font-mono text-sm font-extrabold text-indigo-600 dark:text-indigo-400">
+                      <span className="font-mono text-sm font-extrabold text-[#D93829] dark:text-[#F04E3E]">
                         +{lastScore.points} pts
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                    <p className="text-xs text-slate-700 dark:text-slate-300 mt-1">
                       <strong>{currentRound.flag.title}</strong> ({currentRound.flag.from}–
                       {currentRound.flag.to ?? 'Actualidad'})
                       {currentRound.flag.note ? ` — ${currentRound.flag.note}` : ''}
@@ -526,7 +518,7 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl font-bold text-sm bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white shrink-0"
+                    className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl font-display font-bold text-sm bg-[#141923] dark:bg-[#D93829] hover:bg-slate-800 dark:hover:bg-[#B91C1C] text-white shrink-0"
                   >
                     <span>{idx + 1 >= rounds.length ? 'Ver resultado' : 'Siguiente'}</span>
                     <ArrowRight className="w-4 h-4" />

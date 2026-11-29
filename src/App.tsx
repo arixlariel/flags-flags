@@ -45,6 +45,19 @@ export default function App() {
     [year],
   );
 
+  // Changing continent handles padlock rules cleanly:
+  // - Selecting any specific continent clears active organization (orgs only apply to "Todo el mundo")
+  // - Selecting Antarctica auto-uses 'all' territories (Antarctica has 0 UN states, 5 ISO territories)
+  const handleChangeContinent = useCallback((nextContinent: ContinentId) => {
+    setContinent(nextContinent);
+    if (nextContinent !== 'all') {
+      setOrganizationId(null);
+    }
+    if (nextContinent === 'antarctica') {
+      setScope('all');
+    }
+  }, []);
+
   // If the selected organization does not exist in the new timeline year, clear it smoothly
   useEffect(() => {
     if (organizationId && !activeOrgs.some((o) => o.id === organizationId)) {
@@ -52,14 +65,17 @@ export default function App() {
     }
   }, [activeOrgs, organizationId]);
 
+  const effectiveScope: SovereigntyScope = continent === 'antarctica' ? 'all' : scope;
+  const effectiveOrgId: string | null = continent === 'all' ? organizationId : null;
+
   const pool = useMemo(
     () =>
       getResolvedEntitiesForYear(dataset, year, {
         continent,
-        organizationId,
-        scope,
+        organizationId: effectiveOrgId,
+        scope: effectiveScope,
       }),
-    [year, continent, organizationId, scope],
+    [year, continent, effectiveOrgId, effectiveScope],
   );
 
   const historicalUnlockLabel = useMemo(() => {
@@ -122,11 +138,14 @@ export default function App() {
             pool={pool}
             activeOrgs={activeOrgs}
             continent={continent}
-            onChangeContinent={setContinent}
-            scope={scope}
+            onChangeContinent={handleChangeContinent}
+            scope={effectiveScope}
             onChangeScope={setScope}
-            organizationId={organizationId}
-            onChangeOrganization={setOrganizationId}
+            organizationId={effectiveOrgId}
+            onChangeOrganization={(orgId) => {
+              if (orgId) setContinent('all');
+              setOrganizationId(orgId);
+            }}
             onRecordAnswer={handleRecordAnswer}
             onPlayingChange={setIsQuizRunning}
             onInspectEntity={handleInspectFromQuiz}
@@ -151,11 +170,14 @@ export default function App() {
             pool={pool}
             activeOrgs={activeOrgs}
             continent={continent}
-            onChangeContinent={setContinent}
-            scope={scope}
+            onChangeContinent={handleChangeContinent}
+            scope={effectiveScope}
             onChangeScope={setScope}
-            organizationId={organizationId}
-            onChangeOrganization={setOrganizationId}
+            organizationId={effectiveOrgId}
+            onChangeOrganization={(orgId) => {
+              if (orgId) setContinent('all');
+              setOrganizationId(orgId);
+            }}
             inspectedEntityId={inspectedEntityId}
             onInspectEntity={setInspectedEntityId}
             onLaunchCountryChrono={handleLaunchCountryChrono}
@@ -163,18 +185,18 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200/70 dark:border-slate-800/70 py-5 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+      <footer className="border-t-[1.5px] border-[#141923]/12 dark:border-slate-800/80 py-5 px-4 bg-[#FFFDF8]/70 dark:bg-[#090D16]/70 text-xs text-slate-600 dark:text-slate-400">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>
-            <strong className="text-slate-700 dark:text-slate-200">flags.flags</strong> · Banderas vectoriales SVG en proporción oficial · Timeline {dataset.minYear}–{dataset.maxYear}
+          <span className="font-mono">
+            <strong className="font-display text-[#141923] dark:text-white tracking-tight">FLAGS.flags</strong> · SVGs en proporción oficial · {dataset.minYear}—{dataset.maxYear}
           </span>
           <span>
-            Datos y SVGs: Wikimedia Commons, Wikidata &amp; country-flags ·{' '}
+            Fuentes: Wikimedia Commons, Wikidata &amp; country-flags ·{' '}
             <a
               href="https://github.com/arixlariel/flags-flags"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold"
+              className="text-[#D93829] dark:text-[#F04E3E] hover:underline font-bold"
             >
               GitHub ↗
             </a>

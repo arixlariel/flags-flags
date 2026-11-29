@@ -10,11 +10,12 @@ Aplicación web interactiva de vexilología e historia alojada en **GitHub Pages
   - **ONU + Observadores (`195` hoy: 193 miembros + Vaticano y Palestina)** y todos los territorios ISO.
   - **Organizaciones actuales con fechas reales de adhesión**: Unión Europea/CEE, OTAN, Commonwealth, Liga Árabe, Unión Africana, OEA, Mercosur, ASEAN, OPEP, BRICS+, G7 e Hispanohablantes.
   - **Organizaciones históricas desbloqueables según el año**: Sociedad de Naciones (`1920–1946`), Repúblicas de la URSS (`1922–1991`), Pacto de Varsovia (`1955–1991`), Aliados y Eje WWII (`1939–1945`), Triple Entente y Potencias Centrales WWI (`1914–1918`).
-- **4 modalidades de Quiz**:
+- **4 modalidades de Quiz** con duración **Blitz (`15`)**, **Estándar (`40`)** y **Completo (`Todas`)**:
   - **Opciones múltiples** (atajos `1–4` y `Enter`).
   - **Modo Trampa**: prioriza banderas visualmente parecidas (Rumanía/Chad, Mónaco/Indonesia/Polonia, cruces nórdicas, panárabes, panafricanas…).
   - **Modo Inverso**: elige la bandera correcta dado el país.
   - **Escribir + Pistas progresivas**: tolerante a tildes, mayúsculas, ES/EN y alias (`EEUU`, `URSS`, `UK`), con 3 pistas escalonadas.
+- **Continentes (incluyendo Antártida — 5 territorios ISO) + candado en Organizaciones**: las organizaciones solo se desbloquean cuando está seleccionado *Todo el mundo*, evitando combinaciones sin sentido.
 - **ChronoFlag**: adivina el año exacto en el que estuvo vigente una bandera histórica, en **Mix Mundial** o en **especiales por país** (`48` países con múltiples banderas históricas).
 - **Museo & Atlas Histórico**: galería completa filtrable por búsqueda, continente, organización y año; pulsa cualquier país para explorar toda su evolución cronológica de banderas y lanzar su ChronoFlag dedicado.
 

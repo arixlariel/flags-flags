@@ -15,6 +15,7 @@ export const CONTINENTS: Array<{ id: ContinentId; label: string }> = [
   { id: 'asia', label: 'Asia' },
   { id: 'africa', label: 'África' },
   { id: 'oceania', label: 'Oceanía' },
+  { id: 'antarctica', label: 'Antártida' },
 ];
 
 export const CONTINENT_LABELS: Record<Exclude<ContinentId, 'all'>, string> = {
@@ -23,6 +24,7 @@ export const CONTINENT_LABELS: Record<Exclude<ContinentId, 'all'>, string> = {
   asia: 'Asia',
   africa: 'África',
   oceania: 'Oceanía',
+  antarctica: 'Antártida',
 };
 
 export const TIMELINE_PRESETS: Array<{ year: number; label: string; hint: string }> = [

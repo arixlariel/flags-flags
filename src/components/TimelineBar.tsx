@@ -1,5 +1,5 @@
 import React from 'react';
-import { CalendarClock, History, Sparkles } from 'lucide-react';
+import { Compass, History, Sparkles } from 'lucide-react';
 import { TIMELINE_PRESETS } from '../lib/timelineEngine';
 
 interface TimelineBarProps {
@@ -24,28 +24,28 @@ export const TimelineBar: React.FC<TimelineBarProps> = ({
   const isPresent = year === maxYear;
 
   return (
-    <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#111622] p-4 sm:p-5 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2.5">
+    <section className="atelier-card rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+        <div className="flex items-center gap-3">
           <div
-            className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+            className={`w-10 h-10 rounded-xl border-[1.5px] flex items-center justify-center shrink-0 ${
               isPresent
-                ? 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400'
-                : 'bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                ? 'bg-[#1D4ED8]/10 border-[#1D4ED8]/30 text-[#1D4ED8] dark:text-blue-400'
+                : 'bg-[#E5A00D]/15 border-[#C88212]/40 text-[#B45309] dark:text-amber-400'
             }`}
           >
-            {isPresent ? <CalendarClock className="w-5 h-5" /> : <History className="w-5 h-5" />}
+            {isPresent ? <Compass className="w-5 h-5" /> : <History className="w-5 h-5" />}
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Línea temporal
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                Cronología
               </span>
               <span
-                className={`font-mono text-lg sm:text-xl font-extrabold px-2.5 py-0.5 rounded-lg ${
+                className={`font-mono text-lg sm:text-xl font-extrabold px-2.5 py-0.5 rounded-lg border-[1.5px] border-[#141923] dark:border-white/20 shadow-stamp-sm dark:shadow-none ${
                   isPresent
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-amber-500 text-slate-950'
+                    ? 'bg-[#D93829] text-[#FFFDF8]'
+                    : 'bg-[#E5A00D] text-[#141923]'
                 }`}
               >
                 {year}
@@ -54,32 +54,32 @@ export const TimelineBar: React.FC<TimelineBarProps> = ({
                 <button
                   type="button"
                   onClick={() => onChangeYear(maxYear)}
-                  className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                  className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400 hover:underline"
                 >
-                  Volver a {maxYear}
+                  ↺ Volver a {maxYear}
                 </button>
               )}
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              <span className="font-semibold text-slate-700 dark:text-slate-200">{entityCount}</span>{' '}
-              banderas disponibles ·{' '}
-              <span className="font-semibold text-slate-700 dark:text-slate-200">{activeOrgCount}</span>{' '}
-              organizaciones activas en {year}
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+              <strong className="font-mono text-[#141923] dark:text-white">{entityCount}</strong>{' '}
+              {entityCount === 1 ? 'bandera en selección' : 'banderas en selección'} ·{' '}
+              <strong className="font-mono text-[#141923] dark:text-white">{activeOrgCount}</strong>{' '}
+              organizaciones activas
             </p>
           </div>
         </div>
 
         {historicalUnlockLabel && (
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/25">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#E5A00D]/15 dark:bg-amber-500/15 text-[#92400E] dark:text-amber-300 border border-[#C88212]/35">
             <Sparkles className="w-3.5 h-3.5 shrink-0" />
-            <span>{historicalUnlockLabel}</span>
+            <span>Época desbloqueada: {historicalUnlockLabel}</span>
           </div>
         )}
       </div>
 
-      {/* Interactive Slider */}
+      {/* Cartographic Slider */}
       <div className="flex items-center gap-3">
-        <span className="font-mono text-xs font-semibold text-slate-400 dark:text-slate-500 w-10 text-left">
+        <span className="font-mono text-xs font-bold text-slate-500 dark:text-slate-400 w-10 text-left">
           {minYear}
         </span>
         <input
@@ -92,13 +92,13 @@ export const TimelineBar: React.FC<TimelineBarProps> = ({
           onChange={(e) => onChangeYear(Number(e.target.value))}
           className="timeline-slider flex-1"
         />
-        <span className="font-mono text-xs font-semibold text-slate-400 dark:text-slate-500 w-10 text-right">
+        <span className="font-mono text-xs font-bold text-slate-500 dark:text-slate-400 w-10 text-right">
           {maxYear}
         </span>
       </div>
 
-      {/* Quick Historical Milestones */}
-      <div className="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+      {/* Quick Epoch Stamps */}
+      <div className="mt-3.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
         {TIMELINE_PRESETS.map((preset) => {
           const active = year === preset.year;
           return (
@@ -107,10 +107,10 @@ export const TimelineBar: React.FC<TimelineBarProps> = ({
               type="button"
               onClick={() => onChangeYear(preset.year)}
               title={preset.hint}
-              className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all border ${
+              className={`shrink-0 px-2.5 py-1 rounded-lg font-mono text-xs font-bold transition-all border ${
                 active
-                  ? 'bg-slate-900 dark:bg-indigo-600 text-white border-transparent shadow-sm'
-                  : 'bg-slate-50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500'
+                  ? 'bg-[#141923] dark:bg-[#F3EFE6] text-[#FFFDF8] dark:text-[#141923] border-[#141923] dark:border-[#F3EFE6] shadow-stamp-sm dark:shadow-none'
+                  : 'bg-[#F3EFE6]/70 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 border-[#141923]/12 dark:border-slate-800 hover:border-[#D93829] dark:hover:border-[#F04E3E]'
               }`}
             >
               {preset.label}
