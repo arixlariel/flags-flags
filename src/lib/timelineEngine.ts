@@ -3,10 +3,22 @@ import type {
   Dataset,
   FlagEntity,
   FlagEra,
+  LegalStatus,
   OrganizationDef,
   ResolvedEntity,
   SovereigntyScope,
 } from '../types';
+
+export const LEGAL_STATUS_LABELS: Record<LegalStatus, string> = {
+  'un-member': 'Miembro de la ONU',
+  'un-observer': 'Observador de la ONU',
+  'free-association': 'Libre asociación (ONU)',
+  'sui-generis': 'Entidad sui generis',
+  'limited-recognition': 'Reconocimiento limitado / de facto',
+  territory: 'Territorio no soberano',
+  micronation: 'Micronación',
+  historical: 'Estado histórico',
+};
 
 export const CONTINENTS: Array<{ id: ContinentId; label: string }> = [
   { id: 'all', label: 'Todo el mundo' },
@@ -222,8 +234,27 @@ export function pickQuizOptions(
   pool: ResolvedEntity[],
   count: number,
   trapMode: boolean,
+  fallbackPool: ResolvedEntity[] = [],
 ): ResolvedEntity[] {
-  const others = pool.filter((item) => item.entity.id !== target.entity.id);
+  const seen = new Set<string>([target.entity.id]);
+  const others: ResolvedEntity[] = [];
+  for (const item of pool) {
+    if (!seen.has(item.entity.id)) {
+      seen.add(item.entity.id);
+      others.push(item);
+    }
+  }
+  // If filtered pool has fewer than `count - 1` distractors (e.g. Antarctica), top up from same-year global pool
+  if (others.length < count - 1 && fallbackPool.length > 0) {
+    for (const item of shuffle(fallbackPool)) {
+      if (!seen.has(item.entity.id)) {
+        seen.add(item.entity.id);
+        others.push(item);
+      }
+      if (others.length >= count + 6) break;
+    }
+  }
+
   if (others.length <= count - 1) {
     return shuffle([target, ...others]);
   }
@@ -251,8 +282,7 @@ export function pickQuizOptions(
   });
 
   scored.sort((a, b) => b.score - a.score);
-  // Pick top visually tricky candidates with slight randomness from top 7
-  const topTraps = shuffle(scored.slice(0, Math.min(7, scored.length)).map((s) => s.cand)).slice(0, count - 1);
+  const topTraps = shuffle(scored.slice(0, Math.min(count + 4, scored.length)).map((s) => s.cand)).slice(0, count - 1);
   return shuffle([target, ...topTraps]);
 }
 

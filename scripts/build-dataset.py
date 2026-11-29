@@ -130,6 +130,9 @@ EXTRA_ALIASES = {
     "tf": ["TAAF", "French Southern and Antarctic Lands", "Tierras Australes Francesas"],
     "hm": ["Heard Island", "Heard y McDonald"],
     "bv": ["Bouvet", "Bouvet Island"],
+    "eh": ["RASD", "República Árabe Saharaui Democrática", "Western Sahara", "Sáhara"],
+    "ck": ["Cook Islands"],
+    "nu": ["Niue"],
 }
 
 # Curated visual similarity groups for "Modo Trampa"
@@ -904,9 +907,278 @@ for sid, name_es, name_en, cap, cont, start_yr, svg_path in SSR_DEFS:
         ],
     })
 
+# Special contemporary entities from the international-law reference doc (SMOM, de facto states, UK nations, micronations)
+EXTRA_MODERN_ENTITIES = [
+    {
+        "id": "smom",
+        "nameEs": "Soberana Orden Militar de Malta",
+        "nameEn": "Sovereign Military Order of Malta",
+        "aliases": ["Orden de Malta", "SMOM", "Orden Soberana Militar de Malta", "Order of Malta"],
+        "capitalEs": "Roma (Sede extraterritorial)",
+        "continent": "europe",
+        "unScope": True,
+        "legalStatus": "sui-generis",
+        "unObserver": True,
+        "existFrom": 1900,
+        "existTo": None,
+        "visualGroup": "bicolor-rw",
+        "colors": ["red", "white"],
+        "flags": [
+            {
+                "svg": "extra/smom.svg",
+                "from": 1130,
+                "to": None,
+                "title": "Bandera de la Soberana Orden Militar de Malta",
+                "note": "Entidad sui generis observadora en la ONU sin territorio propio, con relaciones diplomáticas con más de 100 países.",
+            }
+        ],
+        "memberships": [{"org": "un", "from": 1994, "to": None}],
+    },
+    {
+        "id": "abkhazia",
+        "nameEs": "Abjasia",
+        "nameEn": "Abkhazia",
+        "aliases": ["República de Abjasia", "Abkhazia"],
+        "capitalEs": "Sujumi",
+        "continent": "asia",
+        "unScope": False,
+        "legalStatus": "limited-recognition",
+        "existFrom": 1992,
+        "existTo": None,
+        "visualGroup": "red-green",
+        "colors": ["green", "white", "red"],
+        "flags": [
+            {
+                "svg": "extra/abkhazia.svg",
+                "from": 1992,
+                "to": None,
+                "title": "República de Abjasia",
+                "note": "Estado con reconocimiento limitado reclamado por Georgia; palma blanca abierta y siete estrellas.",
+            }
+        ],
+        "memberships": [],
+    },
+    {
+        "id": "south-ossetia",
+        "nameEs": "Osetia del Sur",
+        "nameEn": "South Ossetia",
+        "aliases": ["Alania", "South Ossetia"],
+        "capitalEs": "Tsjinvali",
+        "continent": "asia",
+        "unScope": False,
+        "legalStatus": "limited-recognition",
+        "existFrom": 1991,
+        "existTo": None,
+        "visualGroup": "tri-h-rwg",
+        "colors": ["white", "red", "yellow"],
+        "flags": [
+            {
+                "svg": "extra/south-ossetia.svg",
+                "from": 1991,
+                "to": None,
+                "title": "República de Osetia del Sur",
+                "note": "Estado con reconocimiento limitado reclamado por Georgia; tricolor blanco, rojo y amarillo.",
+            }
+        ],
+        "memberships": [],
+    },
+    {
+        "id": "northern-cyprus",
+        "nameEs": "República Turca del Norte de Chipre",
+        "nameEn": "Northern Cyprus",
+        "aliases": ["Chipre del Norte", "RTNC", "TRNC", "Northern Cyprus"],
+        "capitalEs": "Nicosia Norte",
+        "continent": "europe",
+        "unScope": False,
+        "legalStatus": "limited-recognition",
+        "existFrom": 1983,
+        "existTo": None,
+        "visualGroup": "crescent",
+        "colors": ["white", "red"],
+        "flags": [
+            {
+                "svg": "extra/northern-cyprus.svg",
+                "from": 1984,
+                "to": None,
+                "title": "República Turca del Norte de Chipre",
+                "note": "Estado de facto reconocido únicamente por Turquía; media luna y estrella rojas entre dos franjas.",
+            }
+        ],
+        "memberships": [],
+    },
+    {
+        "id": "somaliland",
+        "nameEs": "Somalilandia",
+        "nameEn": "Somaliland",
+        "aliases": ["República de Somalilandia", "Somaliland"],
+        "capitalEs": "Hargeisa",
+        "continent": "africa",
+        "unScope": False,
+        "legalStatus": "limited-recognition",
+        "existFrom": 1991,
+        "existTo": None,
+        "visualGroup": "pan-arab",
+        "colors": ["green", "white", "red", "black"],
+        "flags": [
+            {
+                "svg": "extra/somaliland.svg",
+                "from": 1996,
+                "to": None,
+                "title": "República de Somalilandia",
+                "note": "Estado independiente de facto desde 1991; reconocido formalmente por Israel en diciembre de 2025.",
+            }
+        ],
+        "memberships": [],
+    },
+    {
+        "id": "transnistria",
+        "nameEs": "Transnistria",
+        "nameEn": "Transnistria",
+        "aliases": ["Pridnestrovia", "Transnistria"],
+        "capitalEs": "Tiráspol",
+        "continent": "europe",
+        "unScope": False,
+        "legalStatus": "limited-recognition",
+        "existFrom": 1990,
+        "existTo": None,
+        "visualGroup": "red-star",
+        "colors": ["red", "green", "yellow"],
+        "flags": [
+            {
+                "svg": "extra/transnistria.svg",
+                "from": 1991,
+                "to": None,
+                "title": "República Moldava Pridnestroviana",
+                "note": "Estado de facto al este de Moldavia sin reconocimiento de miembros de la ONU; conserva la bandera de la RSS de Moldavia.",
+            }
+        ],
+        "memberships": [],
+    },
+    {
+        "id": "gb-sct",
+        "nameEs": "Escocia",
+        "nameEn": "Scotland",
+        "aliases": ["Scotland", "Alba"],
+        "capitalEs": "Edimburgo",
+        "continent": "europe",
+        "unScope": False,
+        "legalStatus": "territory",
+        "existFrom": 1900,
+        "existTo": None,
+        "visualGroup": "blue-white-blue",
+        "colors": ["blue", "white"],
+        "flags": [
+            {
+                "svg": "iso/gb-sct.svg",
+                "from": 1385,
+                "to": None,
+                "title": "Cruz de San Andrés (Saltire)",
+                "note": "País constituyente del Reino Unido; una de las banderas nacionales más antiguas del mundo.",
+            }
+        ],
+        "memberships": [],
+    },
+    {
+        "id": "gb-wls",
+        "nameEs": "Gales",
+        "nameEn": "Wales",
+        "aliases": ["Wales", "Cymru"],
+        "capitalEs": "Cardiff",
+        "continent": "europe",
+        "unScope": False,
+        "legalStatus": "territory",
+        "existFrom": 1900,
+        "existTo": None,
+        "visualGroup": "red-green",
+        "colors": ["red", "white", "green"],
+        "flags": [
+            {
+                "svg": "iso/gb-wls.svg",
+                "from": 1959,
+                "to": None,
+                "title": "Y Ddraig Goch (El Dragón Rojo)",
+                "note": "País constituyente del Reino Unido con el icónico dragón rojo sobre blanco y verde.",
+            }
+        ],
+        "memberships": [],
+    },
+    {
+        "id": "gb-eng",
+        "nameEs": "Inglaterra",
+        "nameEn": "England",
+        "aliases": ["England"],
+        "capitalEs": "Londres",
+        "continent": "europe",
+        "unScope": False,
+        "legalStatus": "territory",
+        "existFrom": 1900,
+        "existTo": None,
+        "visualGroup": "bicolor-rw",
+        "colors": ["white", "red"],
+        "flags": [
+            {
+                "svg": "iso/gb-eng.svg",
+                "from": 1277,
+                "to": None,
+                "title": "Cruz de San Jorge",
+                "note": "País constituyente del Reino Unido; cruz roja centrada sobre campo blanco.",
+            }
+        ],
+        "memberships": [],
+    },
+    {
+        "id": "sealand",
+        "nameEs": "Principado de Sealand",
+        "nameEn": "Principality of Sealand",
+        "aliases": ["Sealand"],
+        "capitalEs": "HM Fort Roughs",
+        "continent": "europe",
+        "unScope": False,
+        "legalStatus": "micronation",
+        "existFrom": 1967,
+        "existTo": None,
+        "visualGroup": "bicolor-rw",
+        "colors": ["red", "white", "black"],
+        "flags": [
+            {
+                "svg": "extra/sealand.svg",
+                "from": 1967,
+                "to": None,
+                "title": "Principado de Sealand",
+                "note": "Micronación autoproclamada en una plataforma militar del mar del Norte; sin estatus legal internacional.",
+            }
+        ],
+        "memberships": [],
+    },
+    {
+        "id": "liberland",
+        "nameEs": "Liberland",
+        "nameEn": "Liberland",
+        "aliases": ["República Libre de Liberland"],
+        "capitalEs": "Gornja Siga",
+        "continent": "europe",
+        "unScope": False,
+        "legalStatus": "micronation",
+        "existFrom": 2015,
+        "existTo": None,
+        "visualGroup": "blue-yellow",
+        "colors": ["yellow", "black", "blue"],
+        "flags": [
+            {
+                "svg": "extra/liberland.svg",
+                "from": 2015,
+                "to": None,
+                "title": "República Libre de Liberland",
+                "note": "Micronación autoproclamada en una franja ribereña entre Croacia y Serbia; sin reconocimiento oficial.",
+            }
+        ],
+        "memberships": [],
+    },
+]
+
 # Organization definitions
 ORGANIZATIONS = [
-    {"id": "un", "nameEs": "Organización de las Naciones Unidas (incl. observadores)", "shortEs": "ONU + Obs.", "description": "Estados miembros de la ONU más observadores permanentes (Vaticano y Palestina).", "from": 1945, "to": None, "category": "global", "badgeColor": "sky"},
+    {"id": "un", "nameEs": "ONU (Miembros, observadores, libre asociación, Antártida y Orden de Malta)", "shortEs": "ONU", "description": "193 Estados miembros + 2 observadores (Vaticano, Palestina) + 2 libre asociación (Cook, Niue) + Antártida + Orden de Malta.", "from": 1945, "to": None, "category": "global", "badgeColor": "sky"},
     {"id": "league-of-nations", "nameEs": "Sociedad de Naciones", "shortEs": "Soc. Naciones", "description": "Organización internacional precursora de la ONU fundada tras la I Guerra Mundial (1920–1946).", "from": 1920, "to": 1946, "category": "historical", "badgeColor": "amber"},
     {"id": "ussr-republics", "nameEs": "Repúblicas de la URSS", "shortEs": "Repúblicas URSS", "description": "Las 15 Repúblicas Socialistas Soviéticas con sus banderas rojas diferenciadas (1922–1991).", "from": 1922, "to": 1991, "category": "historical", "badgeColor": "rose"},
     {"id": "warsaw-pact", "nameEs": "Pacto de Varsovia", "shortEs": "Pacto Varsovia", "description": "Alianza militar del bloque socialista durante la Guerra Fría (1955–1991).", "from": 1955, "to": 1991, "category": "historical", "badgeColor": "rose"},
@@ -1149,13 +1421,36 @@ def main():
         else:
             latlng = None
 
-        # UN + Observers (193 members + Vatican va + Palestine ps = 195!)
+        # ONU scope per reference doc:
+        # 193 UN members + 2 observers (va, ps) + 2 free association (ck, nu) + Antarctica (aq) [+ SMOM added below] = 199!
         is_observer = cca2 in ("va", "ps")
-        is_un_scope = bool(c.get("unMember")) or is_observer
+        is_free_assoc = cca2 in ("ck", "nu")
+        is_antarctica = cca2 == "aq"
+        is_limited = cca2 in ("xk", "tw", "eh")
+        is_member = bool(c.get("unMember")) and not is_observer and not is_free_assoc and not is_antarctica and not is_limited
+        is_un_scope = is_member or is_observer or is_free_assoc or is_antarctica
+
+        if is_member:
+            legal_status = "un-member"
+        elif is_observer:
+            legal_status = "un-observer"
+        elif is_free_assoc:
+            legal_status = "free-association"
+        elif is_antarctica:
+            legal_status = "sui-generis"
+        elif is_limited:
+            legal_status = "limited-recognition"
+        else:
+            legal_status = "territory"
+
         if is_un_scope:
             un_count += 1
 
         exist_from = INDEPENDENCE_YEAR.get(cca2, 1900)
+        if cca2 == "ck":
+            exist_from = 1965
+        elif cca2 == "nu":
+            exist_from = 1974
         hist_cfg = COUNTRY_HISTORIES.get(cca2)
         if hist_cfg and "existFrom" in hist_cfg:
             exist_from = hist_cfg["existFrom"]
@@ -1173,12 +1468,20 @@ def main():
                     "ratio": fl.get("ratio") or extract_svg_aspect_ratio(full),
                 })
         else:
+            extra_note = None
+            if cca2 == "aq":
+                extra_note = "Entidad sui generis regulada por el Tratado Antártico de 1959 (reserva natural dedicada a la paz y la ciencia)."
+            elif cca2 in ("ck", "nu"):
+                extra_note = "Estado soberano en libre asociación con Nueva Zelanda; reconocido como Estado no miembro en agencias de la ONU."
+            elif cca2 == "eh":
+                extra_note = "República Árabe Saharaui Democrática (RASD); miembro de la Unión Africana con control parcial del Sáhara Occidental."
             flags = [
                 {
                     "svg": f"iso/{cca2}.svg",
                     "from": exist_from,
                     "to": None,
                     "title": f"Bandera oficial de {name_es}",
+                    **({"note": extra_note} if extra_note else {}),
                     "ratio": ratio,
                 }
             ]
@@ -1193,6 +1496,8 @@ def main():
                 un_start = 1964
             elif cca2 == "ps":
                 un_start = 1988
+            elif cca2 == "aq":
+                un_start = 1959
             elif cca2 in ("es", "it", "pt", "ie", "at", "fi", "hu", "ro", "bg", "al", "jo", "ly", "np", "lk", "kh", "la"):
                 un_start = 1955
             elif cca2 in ("jp", "ma", "tn", "sd"):
@@ -1203,16 +1508,16 @@ def main():
                 un_start = 1991
             memberships.append({"org": "un", "from": un_start, "to": None})
 
-        # Automatic continental orgs for sovereign states
-        if continent == "africa" and is_un_scope:
-            au_start = max(1963, exist_from)
+        # Automatic continental orgs for sovereign states (+ RASD in African Union per reference doc)
+        if continent == "africa" and (is_member or cca2 == "eh"):
+            au_start = 1982 if cca2 == "eh" else max(1963, exist_from)
             if cca2 == "ma":
                 memberships.append({"org": "african-union", "from": 1963, "to": 1983})
                 memberships.append({"org": "african-union", "from": 2017, "to": None})
             else:
                 memberships.append({"org": "african-union", "from": au_start, "to": None})
 
-        if continent == "americas" and is_un_scope:
+        if continent == "americas" and is_member:
             oas_start = max(1948, exist_from)
             if cca2 == "ca":
                 oas_start = 1990
@@ -1241,6 +1546,7 @@ def main():
             "subregion": c.get("subregion") or "",
             "latlng": latlng,
             "unScope": is_un_scope,
+            "legalStatus": legal_status,
             "existFrom": exist_from,
             "existTo": None,
             "visualGroup": VISUAL_GROUPS.get(cca2, "unique"),
@@ -1256,6 +1562,24 @@ def main():
 
         entities.append(entity)
 
+    # Append special modern entities (SMOM, de facto states, UK constituent countries, micronations)
+    for ex in EXTRA_MODERN_ENTITIES:
+        checked_flags = []
+        for fl in ex["flags"]:
+            full = os.path.join(ROOT, "public", "flags", fl["svg"])
+            assert os.path.exists(full), f"Missing extra SVG: {fl['svg']}"
+            checked_flags.append({
+                **fl,
+                "ratio": fl.get("ratio") or extract_svg_aspect_ratio(full),
+            })
+        if ex.get("unScope"):
+            un_count += 1
+        entities.append({
+            **ex,
+            "ratio": checked_flags[-1]["ratio"],
+            "flags": checked_flags,
+        })
+
     # Append dissolved historical states & 15 SSRs (verifying every SVG exists!)
     for he in HISTORICAL_ENTITIES:
         checked_flags = []
@@ -1266,7 +1590,7 @@ def main():
                 **fl,
                 "ratio": fl.get("ratio") or extract_svg_aspect_ratio(full),
             })
-        entities.append({**he, "flags": checked_flags})
+        entities.append({**he, "legalStatus": "historical", "flags": checked_flags})
 
     entities.sort(key=lambda e: e["nameEs"].lower())
 

@@ -9,7 +9,12 @@ import type {
   ResolvedEntity,
   SovereigntyScope,
 } from '../types';
-import { CONTINENTS, CONTINENT_LABELS, normalizeText } from '../lib/timelineEngine';
+import {
+  CONTINENTS,
+  CONTINENT_LABELS,
+  LEGAL_STATUS_LABELS,
+  normalizeText,
+} from '../lib/timelineEngine';
 import { FlagFrame } from './FlagFrame';
 
 interface MuseumViewProps {
@@ -47,7 +52,6 @@ export const MuseumView: React.FC<MuseumViewProps> = ({
   const [onlyMultiFlag, setOnlyMultiFlag] = useState(false);
 
   const orgsLocked = continent !== 'all';
-  const isAntarctica = continent === 'antarctica';
 
   const orgMap = useMemo(() => {
     const m = new Map<string, OrganizationDef>();
@@ -82,8 +86,17 @@ export const MuseumView: React.FC<MuseumViewProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Search & Filter Toolbar */}
-      <section className="atelier-card rounded-2xl p-4 sm:p-5 space-y-4">
+      {/* Search & Scope Card */}
+      <section className="atelier-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-950 dark:text-white">
+            Museo &amp; Alcance
+          </h2>
+          <span className="font-mono text-xs font-bold text-slate-500 dark:text-slate-400">
+            {filtered.length} {filtered.length === 1 ? 'bandera' : 'banderas'}
+          </span>
+        </div>
+
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -91,14 +104,14 @@ export const MuseumView: React.FC<MuseumViewProps> = ({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={`Buscar país, estado histórico o capital en ${year}…`}
-              className="w-full pl-10 pr-9 py-2.5 rounded-xl border-[1.5px] border-[#141923]/15 dark:border-slate-700 bg-[#F3EFE6]/60 dark:bg-slate-900/70 text-sm font-medium text-[#141923] dark:text-white focus:outline-none focus:border-[#D93829]"
+              placeholder={`Buscar estado, territorio o capital en ${year}…`}
+              className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-900/12 dark:border-white/12 bg-white dark:bg-slate-950/60 text-sm font-medium text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#E11D48]/35 focus:border-[#E11D48]"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#141923] dark:hover:text-slate-200"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-950 dark:hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -108,10 +121,10 @@ export const MuseumView: React.FC<MuseumViewProps> = ({
           <button
             type="button"
             onClick={() => setOnlyMultiFlag((v) => !v)}
-            className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border-[1.5px] transition-all shrink-0 ${
+            className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all shrink-0 ${
               onlyMultiFlag
-                ? 'bg-[#E5A00D] text-[#141923] border-[#141923] shadow-stamp-sm dark:shadow-none'
-                : 'bg-[#F3EFE6]/70 dark:bg-slate-900/60 text-[#141923] dark:text-slate-300 border-[#141923]/15 dark:border-slate-800 hover:border-[#E5A00D]'
+                ? 'bg-amber-500 text-slate-950 border-transparent shadow-sm'
+                : 'bg-slate-900/[0.03] dark:bg-white/[0.04] text-slate-800 dark:text-slate-200 border-slate-900/12 dark:border-white/12 hover:border-amber-500'
             }`}
           >
             <History className="w-4 h-4" />
@@ -119,8 +132,39 @@ export const MuseumView: React.FC<MuseumViewProps> = ({
           </button>
         </div>
 
-        {/* Continents ABOVE Organizations */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        {/* Scope (ONU vs Completo) + Continents */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              onChangeOrganization(null);
+              onChangeScope('un');
+            }}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+              !organizationId && scope === 'un'
+                ? 'bg-blue-600 text-white border-transparent shadow-sm'
+                : 'bg-slate-900/[0.03] dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border-slate-900/10 dark:border-white/10'
+            }`}
+          >
+            ONU
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onChangeOrganization(null);
+              onChangeScope('all');
+            }}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+              !organizationId && scope === 'all'
+                ? 'bg-blue-600 text-white border-transparent shadow-sm'
+                : 'bg-slate-900/[0.03] dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border-slate-900/10 dark:border-white/10'
+            }`}
+          >
+            Completo
+          </button>
+
+          <span className="h-4 w-px bg-slate-900/15 dark:bg-white/15 mx-1 hidden sm:inline-block" />
+
           {CONTINENTS.map((c) => (
             <button
               key={c.id}
@@ -128,124 +172,87 @@ export const MuseumView: React.FC<MuseumViewProps> = ({
               onClick={() => onChangeContinent(c.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
                 continent === c.id
-                  ? 'bg-[#141923] dark:bg-[#F3EFE6] text-[#FFFDF8] dark:text-[#141923] border-[#141923] dark:border-[#F3EFE6] shadow-stamp-sm dark:shadow-none'
-                  : 'bg-[#F3EFE6]/65 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 border-[#141923]/12 dark:border-slate-800 hover:border-[#D93829]'
+                  ? 'bg-slate-950 dark:bg-white text-white dark:text-slate-950 border-transparent shadow-sm'
+                  : 'bg-slate-900/[0.03] dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border-slate-900/10 dark:border-white/10 hover:border-slate-900/30 dark:hover:border-white/30'
               }`}
             >
               {c.label}
             </button>
           ))}
-
-          <span className="h-4 w-px bg-[#141923]/15 dark:bg-slate-800 mx-1 hidden sm:inline-block" />
-
-          <button
-            type="button"
-            disabled={isAntarctica}
-            onClick={() => {
-              onChangeOrganization(null);
-              onChangeScope('un');
-            }}
-            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-              isAntarctica
-                ? 'opacity-45 cursor-not-allowed bg-slate-100 dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800'
-                : !organizationId && scope === 'un'
-                  ? 'bg-[#1D4ED8] text-white border-[#141923] dark:border-blue-400'
-                  : 'bg-[#FFFDF8] dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-[#141923]/12 dark:border-slate-800'
-            }`}
-          >
-            {isAntarctica && <Lock className="w-3 h-3" />}
-            <span>{year >= 1945 ? 'ONU + Obs.' : 'Soberanos'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              onChangeOrganization(null);
-              onChangeScope('all');
-            }}
-            className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-              !organizationId && scope === 'all'
-                ? 'bg-[#1D4ED8] text-white border-[#141923] dark:border-blue-400'
-                : 'bg-[#FFFDF8] dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-[#141923]/12 dark:border-slate-800'
-            }`}
-          >
-            Todos
-          </button>
-        </div>
-
-        {/* Organizations Strip (locked with padlock when specific continent is active) */}
-        <div className="pt-2 border-t border-[#141923]/10 dark:border-slate-800/80 space-y-2">
-          {orgsLocked && (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-300">
-                <Lock className="w-3.5 h-3.5" />
-                <span>Organizaciones bloqueadas mientras filtras por continente</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => onChangeContinent('all')}
-                className="font-bold text-[#D93829] dark:text-[#F04E3E] hover:underline"
-              >
-                Volver a Todo el mundo
-              </button>
-            </div>
-          )}
-
-          <div
-            className={`flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 ${
-              orgsLocked ? 'opacity-45' : ''
-            }`}
-          >
-            {activeOrgs.map((org) => {
-              const active = !orgsLocked && organizationId === org.id;
-              const isHist = org.category === 'historical';
-              return (
-                <button
-                  key={org.id}
-                  type="button"
-                  disabled={orgsLocked}
-                  onClick={() => onChangeOrganization(active ? null : org.id)}
-                  className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold border transition-all inline-flex items-center gap-1 ${
-                    orgsLocked
-                      ? 'cursor-not-allowed bg-[#F3EFE6]/50 dark:bg-slate-900/40 text-slate-500 border-[#141923]/10 dark:border-slate-800'
-                      : active
-                        ? isHist
-                          ? 'bg-[#E5A00D] text-[#141923] border-[#141923]'
-                          : 'bg-[#D93829] text-white border-[#141923]'
-                        : isHist
-                          ? 'bg-amber-50/90 dark:bg-amber-500/10 text-amber-900 dark:text-amber-300 border-amber-300/70 dark:border-amber-500/25'
-                          : 'bg-[#F3EFE6]/70 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 border-[#141923]/12 dark:border-slate-800'
-                  }`}
-                >
-                  {orgsLocked ? (
-                    <Lock className="w-2.5 h-2.5 opacity-60" />
-                  ) : (
-                    isHist && <Sparkles className="w-3 h-3" />
-                  )}
-                  <span>{org.shortEs}</span>
-                  <span className="font-mono text-[10px] opacity-70">{org.memberCount}</span>
-                </button>
-              );
-            })}
-          </div>
         </div>
       </section>
 
-      {/* Result Counter */}
-      <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 px-1 font-mono">
-        <span>
-          CATÁLOGO {year} · <strong className="text-[#141923] dark:text-white">{filtered.length}</strong>{' '}
-          {filtered.length === 1 ? 'LÁMINA' : 'LÁMINAS'} · Pulsa cualquier bandera para abrir su archivo histórico
-        </span>
-      </div>
+      {/* Separate Organizations Card in Museum */}
+      <section className="atelier-card rounded-2xl p-4 sm:p-5 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h3 className="font-display text-base sm:text-lg font-bold text-slate-950 dark:text-white">
+              Organizaciones
+            </h3>
+            {orgsLocked && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-amber-500/12 text-amber-800 dark:text-amber-300 ring-1 ring-amber-500/25">
+                <Lock className="w-3 h-3" />
+                <span>Solo con «Todo el mundo»</span>
+              </span>
+            )}
+          </div>
+          {orgsLocked && (
+            <button
+              type="button"
+              onClick={() => onChangeContinent('all')}
+              className="text-xs font-bold text-[#E11D48] dark:text-[#FB7185] hover:underline"
+            >
+              Desbloquear →
+            </button>
+          )}
+        </div>
 
-      {/* Museum Specimen Grid */}
+        <div
+          className={`flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 ${
+            orgsLocked ? 'opacity-45' : ''
+          }`}
+        >
+          {activeOrgs.map((org) => {
+            const active = !orgsLocked && organizationId === org.id;
+            const isHist = org.category === 'historical';
+            return (
+              <button
+                key={org.id}
+                type="button"
+                disabled={orgsLocked}
+                onClick={() => onChangeOrganization(active ? null : org.id)}
+                className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all inline-flex items-center gap-1.5 ${
+                  orgsLocked
+                    ? 'cursor-not-allowed bg-slate-900/[0.03] dark:bg-white/[0.03] text-slate-500 border-slate-900/10 dark:border-white/10'
+                    : active
+                      ? isHist
+                        ? 'bg-amber-500 text-slate-950 border-transparent'
+                        : 'bg-[#E11D48] text-white border-transparent'
+                      : isHist
+                        ? 'bg-amber-500/10 text-amber-900 dark:text-amber-300 border-amber-500/25'
+                        : 'bg-slate-900/[0.03] dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border-slate-900/10 dark:border-white/10'
+                }`}
+              >
+                {orgsLocked ? (
+                  <Lock className="w-2.5 h-2.5 opacity-60" />
+                ) : (
+                  isHist && <Sparkles className="w-3 h-3" />
+                )}
+                <span>{org.shortEs}</span>
+                <span className="font-mono text-[10px] opacity-70">{org.memberCount}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Flag Specimen Grid */}
       {filtered.length === 0 ? (
         <div className="atelier-card rounded-2xl p-12 text-center text-sm text-slate-500 dark:text-slate-400">
           No se encontraron banderas con esos filtros. Prueba a limpiar la búsqueda o cambiar de año.
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-4">
           {filtered.map((item) => {
             const historyCount = item.entity.flags.length;
             const specimenCode = (item.entity.iso2 || item.entity.id.replace(/^hist-/, '')).toUpperCase().slice(0, 6);
@@ -254,9 +261,9 @@ export const MuseumView: React.FC<MuseumViewProps> = ({
                 key={item.entity.id}
                 type="button"
                 onClick={() => onInspectEntity(item.entity.id)}
-                className="group atelier-card rounded-2xl hover:border-[#141923] dark:hover:border-[#F04E3E] hover:-translate-y-0.5 p-3 flex flex-col items-center text-center transition-all"
+                className="group atelier-card rounded-2xl hover:border-[#E11D48]/60 dark:hover:border-[#FB7185]/60 hover:-translate-y-1 p-3.5 flex flex-col items-center text-center transition-all duration-200"
               >
-                <div className="w-full flex items-center justify-between mb-1.5 px-0.5">
+                <div className="w-full flex items-center justify-between mb-2 px-0.5">
                   <span className="font-mono text-[10px] font-bold text-slate-400 dark:text-slate-500">
                     {specimenCode}
                   </span>
@@ -264,7 +271,7 @@ export const MuseumView: React.FC<MuseumViewProps> = ({
                     {item.activeFlag.ratio || item.entity.ratio}
                   </span>
                 </div>
-                <div className="w-full h-24 sm:h-28 flex items-center justify-center rounded-xl flag-canvas-surface px-2.5 py-2 overflow-hidden border border-[#141923]/8 dark:border-slate-800/80">
+                <div className="w-full h-24 sm:h-28 flex items-center justify-center rounded-xl flag-canvas-surface px-2.5 py-2 overflow-hidden ring-1 ring-slate-900/5 dark:ring-white/5">
                   <FlagFrame
                     svg={item.activeFlag.svg}
                     alt={item.displayName}
@@ -272,13 +279,13 @@ export const MuseumView: React.FC<MuseumViewProps> = ({
                     className="group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
-                <div className="mt-2.5 w-full">
-                  <div className="font-display font-bold text-xs sm:text-sm text-[#141923] dark:text-white leading-snug line-clamp-2">
+                <div className="mt-3 w-full">
+                  <div className="font-display font-bold text-xs sm:text-sm text-slate-950 dark:text-white leading-snug line-clamp-2">
                     {item.displayName}
                   </div>
                   {historyCount >= 2 && (
                     <div className="mt-1.5 flex items-center justify-center">
-                      <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#E5A00D]/20 text-[#92400E] dark:text-amber-300 border border-[#C88212]/30">
+                      <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-800 dark:text-amber-300">
                         <History className="w-2.5 h-2.5" />
                         <span>{historyCount} épocas</span>
                       </span>
@@ -350,34 +357,27 @@ const FlagHistoryModal: React.FC<FlagHistoryModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#090D16]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl rounded-3xl border-[1.5px] border-[#141923] dark:border-slate-700 bg-[#FFFDF8] dark:bg-[#111726] shadow-2xl overflow-hidden my-auto"
+        className="w-full max-w-3xl rounded-3xl border border-slate-900/15 dark:border-white/15 bg-white dark:bg-[#0E1422] shadow-2xl overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="heraldic-ribbon w-full" aria-hidden="true" />
 
         {/* Header */}
-        <div className="px-5 sm:px-6 py-4 border-b border-[#141923]/10 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-900/8 dark:border-white/8 flex items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="font-display text-lg sm:text-xl font-bold text-[#141923] dark:text-white">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-white">
                 {entity.nameEs}
               </h2>
-              {entity.unObserver && (
-                <span className="font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300">
-                  Observador ONU
-                </span>
-              )}
-              {entity.historicalOnly && (
-                <span className="font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-500/15 text-amber-900 dark:text-amber-300">
-                  Histórico ({entity.existFrom}–{entity.existTo})
-                </span>
-              )}
+              <span className="font-mono text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-md bg-blue-600/10 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 ring-1 ring-blue-600/20">
+                {LEGAL_STATUS_LABELS[entity.legalStatus] || entity.legalStatus}
+              </span>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
               {entity.nameEn} · {CONTINENT_LABELS[entity.continent]}
               {entity.capitalEs ? ` · Capital: ${entity.capitalEs}` : ''} · Proporción:{' '}
               <span className="font-mono font-bold">{selectedEra.ratio || entity.ratio}</span>
@@ -387,21 +387,21 @@ const FlagHistoryModal: React.FC<FlagHistoryModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Cerrar"
-            className="w-9 h-9 rounded-xl border border-[#141923]/20 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:border-[#D93829]"
+            className="w-9 h-9 rounded-xl border border-slate-900/12 dark:border-white/12 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:border-[#E11D48]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Selected Flag Hero Stage */}
-        <div className="flag-canvas-surface px-6 py-7 flex flex-col items-center justify-center border-b border-[#141923]/10 dark:border-slate-800">
+        {/* Selected Flag Stage */}
+        <div className="flag-canvas-surface px-6 py-8 flex flex-col items-center justify-center border-b border-slate-900/8 dark:border-white/8">
           <FlagFrame svg={selectedEra.svg} alt={selectedEra.title} size="lg" eager />
           <div className="mt-4 text-center max-w-xl">
             <div className="inline-flex items-center gap-2 flex-wrap justify-center">
-              <span className="font-mono text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-[#141923] dark:bg-[#D93829] text-[#FFFDF8]">
+              <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-slate-950 dark:bg-[#E11D48] text-white">
                 {selectedEra.from} – {selectedEra.to ?? 'Actualidad'}
               </span>
-              <span className="font-display text-sm font-bold text-[#141923] dark:text-white">
+              <span className="font-display text-base font-bold text-slate-950 dark:text-white">
                 {selectedEra.title}
               </span>
             </div>
@@ -416,15 +416,15 @@ const FlagHistoryModal: React.FC<FlagHistoryModalProps> = ({
         {/* Body */}
         <div className="p-5 sm:p-6 space-y-5 max-h-[45vh] overflow-y-auto">
           <div>
-            <div className="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
-              <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
+              <h3 className="font-display text-base font-bold text-slate-950 dark:text-white">
                 Evolución histórica ({entity.flags.length})
               </h3>
               {entity.flags.length >= 2 && (
                 <button
                   type="button"
                   onClick={onPlayChrono}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#D93829] hover:bg-[#B91C1C] text-white border border-[#141923] shadow-stamp-sm dark:shadow-none transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#E11D48] hover:bg-[#BE123C] text-white shadow-md shadow-[#E11D48]/25 transition-colors"
                 >
                   <Clock className="w-3.5 h-3.5" />
                   <span>Jugar ChronoFlag de {entity.nameEs}</span>
@@ -440,15 +440,15 @@ const FlagHistoryModal: React.FC<FlagHistoryModalProps> = ({
                     key={`${era.svg}-${era.from}-${idx}`}
                     type="button"
                     onClick={() => setSelectedEraIdx(idx)}
-                    className={`p-2.5 rounded-xl border-[1.5px] text-left transition-all flex flex-col items-center text-center gap-2 ${
+                    className={`p-2.5 rounded-xl border text-left transition-all flex flex-col items-center text-center gap-2 ${
                       active
-                        ? 'border-[#141923] dark:border-[#F04E3E] bg-[#F3EFE6] dark:bg-[#D93829]/15 shadow-stamp-sm dark:shadow-none'
-                        : 'border-[#141923]/12 dark:border-slate-800 bg-[#FFFDF8] dark:bg-slate-900/40 hover:border-[#D93829]/50'
+                        ? 'border-[#E11D48] dark:border-[#FB7185] bg-rose-500/[0.07] ring-1 ring-[#E11D48]/30'
+                        : 'border-slate-900/10 dark:border-white/10 bg-slate-900/[0.02] dark:bg-white/[0.025] hover:border-slate-900/30'
                     }`}
                   >
                     <FlagFrame svg={era.svg} alt={era.title} size="xs" />
                     <div className="w-full">
-                      <div className="font-mono text-[11px] font-bold text-[#141923] dark:text-white">
+                      <div className="font-mono text-[11px] font-bold text-slate-950 dark:text-white">
                         {era.from}–{era.to ?? 'hoy'}
                       </div>
                       <div className="text-[10px] text-slate-600 dark:text-slate-400 line-clamp-2 leading-tight mt-0.5">
@@ -463,15 +463,15 @@ const FlagHistoryModal: React.FC<FlagHistoryModalProps> = ({
 
           {allOrgs.length > 0 && (
             <div>
-              <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 mb-2 inline-flex items-center gap-1.5">
-                <Globe2 className="w-3.5 h-3.5" />
-                <span>Organizaciones históricas y actuales</span>
+              <h3 className="font-display text-base font-bold text-slate-950 dark:text-white mb-2.5 inline-flex items-center gap-1.5">
+                <Globe2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <span>Organizaciones</span>
               </h3>
               <div className="flex flex-wrap gap-1.5">
                 {allOrgs.map(({ def, from, to }) => (
                   <span
                     key={def.id}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border border-[#141923]/12 dark:border-slate-800 bg-[#F3EFE6]/70 dark:bg-slate-900/60 text-[#141923] dark:text-slate-200"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-900/10 dark:border-white/10 bg-slate-900/[0.03] dark:bg-white/[0.04] text-slate-800 dark:text-slate-200"
                   >
                     <span>{def.shortEs}</span>
                     <span className="font-mono text-[10px] text-slate-500">

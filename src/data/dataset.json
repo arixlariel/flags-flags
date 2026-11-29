@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-11-29T12:26:48Z",
+  "generatedAt": "2026-11-29T13:01:23Z",
   "minYear": 1900,
   "maxYear": 2026,
   "organizations": [
     {
       "id": "un",
-      "nameEs": "Organización de las Naciones Unidas (incl. observadores)",
-      "shortEs": "ONU + Obs.",
-      "description": "Estados miembros de la ONU más observadores permanentes (Vaticano y Palestina).",
+      "nameEs": "ONU (Miembros, observadores, libre asociación, Antártida y Orden de Malta)",
+      "shortEs": "ONU",
+      "description": "193 Estados miembros + 2 observadores (Vaticano, Palestina) + 2 libre asociación (Cook, Niue) + Antártida + Orden de Malta.",
       "from": 1945,
       "to": null,
       "category": "global",
@@ -206,6 +206,39 @@
   ],
   "entities": [
     {
+      "id": "abkhazia",
+      "nameEs": "Abjasia",
+      "nameEn": "Abkhazia",
+      "aliases": [
+        "República de Abjasia",
+        "Abkhazia"
+      ],
+      "capitalEs": "Sujumi",
+      "continent": "asia",
+      "unScope": false,
+      "legalStatus": "limited-recognition",
+      "existFrom": 1992,
+      "existTo": null,
+      "visualGroup": "red-green",
+      "colors": [
+        "green",
+        "white",
+        "red"
+      ],
+      "flags": [
+        {
+          "svg": "extra/abkhazia.svg",
+          "from": 1992,
+          "to": null,
+          "title": "República de Abjasia",
+          "note": "Estado con reconocimiento limitado reclamado por Georgia; palma blanca abierta y siete estrellas.",
+          "ratio": "2:1"
+        }
+      ],
+      "memberships": [],
+      "ratio": "2:1"
+    },
+    {
       "id": "af",
       "iso2": "af",
       "nameEs": "Afganistán",
@@ -223,6 +256,7 @@
         65.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1919,
       "existTo": null,
       "visualGroup": "unique",
@@ -314,6 +348,7 @@
         19.9
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "nordic-cross",
@@ -354,6 +389,7 @@
         20.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1912,
       "existTo": null,
       "visualGroup": "red-star",
@@ -413,6 +449,7 @@
         9.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "black-red-gold",
@@ -579,7 +616,8 @@
           "from": 1973,
           "to": 1990
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "ad",
@@ -600,6 +638,7 @@
         1.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "tri-v-byr",
@@ -644,6 +683,7 @@
         18.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1975,
       "existTo": null,
       "visualGroup": "black-red-gold",
@@ -696,6 +736,7 @@
         -63.17
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -731,6 +772,7 @@
         -61.8
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1981,
       "existTo": null,
       "visualGroup": "unique",
@@ -784,7 +826,8 @@
         -90.0,
         0.0
       ],
-      "unScope": false,
+      "unScope": true,
+      "legalStatus": "sui-generis",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -796,10 +839,17 @@
           "from": 1900,
           "to": null,
           "title": "Bandera oficial de Antártida",
+          "note": "Entidad sui generis regulada por el Tratado Antártico de 1959 (reserva natural dedicada a la paz y la ciencia).",
           "ratio": "3:2"
         }
       ],
-      "memberships": []
+      "memberships": [
+        {
+          "org": "un",
+          "from": 1959,
+          "to": null
+        }
+      ]
     },
     {
       "id": "sa",
@@ -822,6 +872,7 @@
         45.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1932,
       "existTo": null,
       "visualGroup": "unique",
@@ -875,6 +926,7 @@
         3.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1962,
       "existTo": null,
       "visualGroup": "crescent",
@@ -933,6 +985,7 @@
         -64.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "blue-white-blue",
@@ -998,6 +1051,7 @@
         45.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1991,
       "existTo": null,
       "visualGroup": "tri-h-rbo",
@@ -1040,6 +1094,7 @@
         -69.97
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -1077,6 +1132,7 @@
         133.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1901,
       "existTo": null,
       "visualGroup": "union-jack",
@@ -1141,6 +1197,7 @@
         13.33
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1918,
       "existTo": null,
       "visualGroup": "bicolor-rw",
@@ -1194,6 +1251,7 @@
         47.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1991,
       "existTo": null,
       "visualGroup": "crescent",
@@ -1240,6 +1298,7 @@
         -76.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1973,
       "existTo": null,
       "visualGroup": "blue-yellow",
@@ -1294,6 +1353,7 @@
         50.55
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1971,
       "existTo": null,
       "visualGroup": "bicolor-rw",
@@ -1342,6 +1402,7 @@
         90.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1971,
       "existTo": null,
       "visualGroup": "circle-center",
@@ -1388,6 +1449,7 @@
         -59.53
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1966,
       "existTo": null,
       "visualGroup": "blue-yellow",
@@ -1439,6 +1501,7 @@
         -88.75
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1981,
       "existTo": null,
       "visualGroup": "unique",
@@ -1495,6 +1558,7 @@
         2.25
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -1546,6 +1610,7 @@
         -64.75
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "union-jack",
@@ -1590,6 +1655,7 @@
         28.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1991,
       "existTo": null,
       "visualGroup": "red-green",
@@ -1648,6 +1714,7 @@
         -65.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -1712,6 +1779,7 @@
         18.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1992,
       "existTo": null,
       "visualGroup": "blue-yellow",
@@ -1765,6 +1833,7 @@
         24.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1966,
       "existTo": null,
       "visualGroup": "blue-white-blue",
@@ -1819,6 +1888,7 @@
         -55.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -1912,6 +1982,7 @@
         114.67
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1984,
       "existTo": null,
       "visualGroup": "unique",
@@ -1966,6 +2037,7 @@
         25.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1908,
       "existTo": null,
       "visualGroup": "tri-h-rwg",
@@ -2062,6 +2134,7 @@
         -2.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -2113,6 +2186,7 @@
         30.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1962,
       "existTo": null,
       "visualGroup": "unique",
@@ -2161,6 +2235,7 @@
         90.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -2211,6 +2286,7 @@
         4.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "black-red-gold",
@@ -2279,6 +2355,7 @@
         -24.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1975,
       "existTo": null,
       "visualGroup": "unique",
@@ -2328,6 +2405,7 @@
         105.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1953,
       "existTo": null,
       "visualGroup": "unique",
@@ -2402,6 +2480,7 @@
         12.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -2454,6 +2533,7 @@
         -95.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "bicolor-rw",
@@ -2556,6 +2636,7 @@
         -68.25
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -2594,6 +2675,7 @@
         51.25
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1971,
       "existTo": null,
       "visualGroup": "bicolor-rw",
@@ -2648,6 +2730,7 @@
         19.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "tri-v-byr",
@@ -2730,7 +2813,8 @@
           "from": 1955,
           "to": 1991
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "cz",
@@ -2753,6 +2837,7 @@
         15.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1993,
       "existTo": null,
       "visualGroup": "chevron-rwb",
@@ -2806,6 +2891,7 @@
         -71.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "canton-rwb",
@@ -2872,6 +2958,7 @@
         105.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "red-star",
@@ -2972,6 +3059,7 @@
         33.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "unique",
@@ -3029,6 +3117,7 @@
         12.45
       ],
       "unScope": true,
+      "legalStatus": "un-observer",
       "existFrom": 1929,
       "existTo": null,
       "visualGroup": "unique",
@@ -3073,6 +3162,7 @@
         -72.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "tri-h-ybr",
@@ -3135,6 +3225,7 @@
         44.25
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1975,
       "existTo": null,
       "visualGroup": "crescent",
@@ -3204,6 +3295,7 @@
         127.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1948,
       "existTo": null,
       "visualGroup": "unique",
@@ -3252,6 +3344,7 @@
         127.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -3316,6 +3409,7 @@
         -5.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "tri-v-gwo",
@@ -3364,6 +3458,7 @@
         -84.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "blue-white-blue",
@@ -3427,6 +3522,7 @@
         15.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1991,
       "existTo": null,
       "visualGroup": "tri-h-rwb",
@@ -3481,6 +3577,7 @@
         -80.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1902,
       "existTo": null,
       "visualGroup": "stripes-rwb",
@@ -3543,6 +3640,7 @@
         -68.93
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -3582,6 +3680,7 @@
         10.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "nordic-cross",
@@ -3644,6 +3743,7 @@
         43.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1977,
       "existTo": null,
       "visualGroup": "unique",
@@ -3700,6 +3800,7 @@
         -61.33
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1978,
       "existTo": null,
       "visualGroup": "unique",
@@ -3755,6 +3856,7 @@
         -77.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "tri-h-ybr",
@@ -3820,6 +3922,7 @@
         30.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1922,
       "existTo": null,
       "visualGroup": "pan-arab",
@@ -3908,6 +4011,7 @@
         -88.92
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "blue-white-blue",
@@ -3968,6 +4072,7 @@
         54.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1971,
       "existTo": null,
       "visualGroup": "pan-arab",
@@ -4030,6 +4135,7 @@
         39.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1993,
       "existTo": null,
       "visualGroup": "unique",
@@ -4063,6 +4169,38 @@
       ]
     },
     {
+      "id": "gb-sct",
+      "nameEs": "Escocia",
+      "nameEn": "Scotland",
+      "aliases": [
+        "Scotland",
+        "Alba"
+      ],
+      "capitalEs": "Edimburgo",
+      "continent": "europe",
+      "unScope": false,
+      "legalStatus": "territory",
+      "existFrom": 1900,
+      "existTo": null,
+      "visualGroup": "blue-white-blue",
+      "colors": [
+        "blue",
+        "white"
+      ],
+      "flags": [
+        {
+          "svg": "iso/gb-sct.svg",
+          "from": 1385,
+          "to": null,
+          "title": "Cruz de San Andrés (Saltire)",
+          "note": "País constituyente del Reino Unido; una de las banderas nacionales más antiguas del mundo.",
+          "ratio": "5:3"
+        }
+      ],
+      "memberships": [],
+      "ratio": "5:3"
+    },
+    {
       "id": "sk",
       "iso2": "sk",
       "nameEs": "Eslovaquia",
@@ -4081,6 +4219,7 @@
         19.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1993,
       "existTo": null,
       "visualGroup": "tri-h-wbr",
@@ -4135,6 +4274,7 @@
         14.82
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1991,
       "existTo": null,
       "visualGroup": "tri-h-wbr",
@@ -4189,6 +4329,7 @@
         -4.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -4307,6 +4448,7 @@
         -97.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "stripes-rwb",
@@ -4410,6 +4552,7 @@
         26.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1918,
       "existTo": null,
       "visualGroup": "baltic",
@@ -4474,6 +4617,7 @@
         31.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1968,
       "existTo": null,
       "visualGroup": "unique",
@@ -4529,6 +4673,7 @@
         38.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -4612,6 +4757,7 @@
         122.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1946,
       "existTo": null,
       "visualGroup": "chevron-rwb",
@@ -4664,6 +4810,7 @@
         26.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1917,
       "existTo": null,
       "visualGroup": "nordic-cross",
@@ -4724,6 +4871,7 @@
         175.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1970,
       "existTo": null,
       "visualGroup": "union-jack",
@@ -4775,6 +4923,7 @@
         2.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "tri-v-bwr",
@@ -4865,6 +5014,7 @@
         11.75
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "unique",
@@ -4907,6 +5057,39 @@
       ]
     },
     {
+      "id": "gb-wls",
+      "nameEs": "Gales",
+      "nameEn": "Wales",
+      "aliases": [
+        "Wales",
+        "Cymru"
+      ],
+      "capitalEs": "Cardiff",
+      "continent": "europe",
+      "unScope": false,
+      "legalStatus": "territory",
+      "existFrom": 1900,
+      "existTo": null,
+      "visualGroup": "red-green",
+      "colors": [
+        "red",
+        "white",
+        "green"
+      ],
+      "flags": [
+        {
+          "svg": "iso/gb-wls.svg",
+          "from": 1959,
+          "to": null,
+          "title": "Y Ddraig Goch (El Dragón Rojo)",
+          "note": "País constituyente del Reino Unido con el icónico dragón rojo sobre blanco y verde.",
+          "ratio": "5:3"
+        }
+      ],
+      "memberships": [],
+      "ratio": "5:3"
+    },
+    {
       "id": "gm",
       "iso2": "gm",
       "nameEs": "Gambia",
@@ -4926,6 +5109,7 @@
         -16.57
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1965,
       "existTo": null,
       "visualGroup": "unique",
@@ -4979,6 +5163,7 @@
         43.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1991,
       "existTo": null,
       "visualGroup": "bicolor-rw",
@@ -5027,6 +5212,7 @@
         -2.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1957,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -5079,6 +5265,7 @@
         -5.35
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -5118,6 +5305,7 @@
         22.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "blue-white-blue",
@@ -5209,6 +5397,7 @@
         -61.67
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1974,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -5262,6 +5451,7 @@
         -40.0
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "bicolor-rw",
@@ -5297,6 +5487,7 @@
         -61.58
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -5332,6 +5523,7 @@
         144.78
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -5371,6 +5563,7 @@
         -90.25
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "blue-white-blue",
@@ -5432,6 +5625,7 @@
         -53.0
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -5469,6 +5663,7 @@
         -2.58
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -5507,6 +5702,7 @@
         -10.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1958,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -5558,6 +5754,7 @@
         10.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1968,
       "existTo": null,
       "visualGroup": "unique",
@@ -5619,6 +5816,7 @@
         -15.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1974,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -5668,6 +5866,7 @@
         -59.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1966,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -5724,6 +5923,7 @@
         -72.42
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -5779,6 +5979,7 @@
         -86.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "blue-white-blue",
@@ -5844,6 +6045,7 @@
         114.19
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -5878,6 +6080,7 @@
         20.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1918,
       "existTo": null,
       "visualGroup": "tri-h-rwg",
@@ -5991,7 +6194,8 @@
           "from": 1914,
           "to": 1918
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "hist-ottoman",
@@ -6030,7 +6234,8 @@
           "from": 1914,
           "to": 1918
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "in",
@@ -6053,6 +6258,7 @@
         77.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1947,
       "existTo": null,
       "visualGroup": "tri-h-owg",
@@ -6106,6 +6312,7 @@
         120.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1945,
       "existTo": null,
       "visualGroup": "bicolor-rw",
@@ -6144,6 +6351,37 @@
       ]
     },
     {
+      "id": "gb-eng",
+      "nameEs": "Inglaterra",
+      "nameEn": "England",
+      "aliases": [
+        "England"
+      ],
+      "capitalEs": "Londres",
+      "continent": "europe",
+      "unScope": false,
+      "legalStatus": "territory",
+      "existFrom": 1900,
+      "existTo": null,
+      "visualGroup": "bicolor-rw",
+      "colors": [
+        "white",
+        "red"
+      ],
+      "flags": [
+        {
+          "svg": "iso/gb-eng.svg",
+          "from": 1277,
+          "to": null,
+          "title": "Cruz de San Jorge",
+          "note": "País constituyente del Reino Unido; cruz roja centrada sobre campo blanco.",
+          "ratio": "5:3"
+        }
+      ],
+      "memberships": [],
+      "ratio": "5:3"
+    },
+    {
       "id": "iq",
       "iso2": "iq",
       "nameEs": "Irak",
@@ -6162,6 +6400,7 @@
         44.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1932,
       "existTo": null,
       "visualGroup": "pan-arab",
@@ -6255,6 +6494,7 @@
         -8.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1922,
       "existTo": null,
       "visualGroup": "tri-v-gwo",
@@ -6312,6 +6552,7 @@
         53.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "tri-h-rwg",
@@ -6397,6 +6638,7 @@
         3.4
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -6434,6 +6676,7 @@
         -4.5
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -6471,6 +6714,7 @@
         105.67
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -6510,6 +6754,7 @@
         167.95
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -6547,6 +6792,7 @@
         -18.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1918,
       "existTo": null,
       "visualGroup": "nordic-cross",
@@ -6593,6 +6839,7 @@
         -80.5
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "union-jack",
@@ -6633,6 +6880,7 @@
         96.83
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -6659,6 +6907,7 @@
       "nameEn": "Cook Islands",
       "aliases": [
         "CK",
+        "Cook Islands",
         "Kūki 'Āirani"
       ],
       "capitalEs": "Avarua",
@@ -6668,8 +6917,9 @@
         -21.23,
         -159.77
       ],
-      "unScope": false,
-      "existFrom": 1900,
+      "unScope": true,
+      "legalStatus": "free-association",
+      "existFrom": 1965,
       "existTo": null,
       "visualGroup": "union-jack",
       "colors": [
@@ -6680,13 +6930,20 @@
       "flags": [
         {
           "svg": "iso/ck.svg",
-          "from": 1900,
+          "from": 1965,
           "to": null,
           "title": "Bandera oficial de Islas Cook",
+          "note": "Estado soberano en libre asociación con Nueva Zelanda; reconocido como Estado no miembro en agencias de la ONU.",
           "ratio": "2:1"
         }
       ],
-      "memberships": []
+      "memberships": [
+        {
+          "org": "un",
+          "from": 1965,
+          "to": null
+        }
+      ]
     },
     {
       "id": "fo",
@@ -6707,6 +6964,7 @@
         -7.0
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "nordic-cross",
@@ -6746,6 +7004,7 @@
         -37.0
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -6786,6 +7045,7 @@
         72.52
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -6824,6 +7084,7 @@
         -59.0
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "union-jack",
@@ -6863,6 +7124,7 @@
         145.75
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -6902,6 +7164,7 @@
         168.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1986,
       "existTo": null,
       "visualGroup": "unique",
@@ -6945,6 +7208,7 @@
         -130.1
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -6984,6 +7248,7 @@
         159.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1978,
       "existTo": null,
       "visualGroup": "unique",
@@ -7033,6 +7298,7 @@
         20.0
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -7068,6 +7334,7 @@
         -172.0
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -7104,6 +7371,7 @@
         -71.58
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "union-jack",
@@ -7142,6 +7410,7 @@
         166.63
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -7178,6 +7447,7 @@
         -64.93
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -7218,6 +7488,7 @@
         -64.62
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "union-jack",
@@ -7258,6 +7529,7 @@
         35.13
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1948,
       "existTo": null,
       "visualGroup": "blue-white-blue",
@@ -7301,6 +7573,7 @@
         12.83
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "tri-v-gwo",
@@ -7389,6 +7662,7 @@
         -77.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1962,
       "existTo": null,
       "visualGroup": "unique",
@@ -7442,6 +7716,7 @@
         138.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "bicolor-rw",
@@ -7515,6 +7790,7 @@
         -2.17
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -7553,6 +7829,7 @@
         36.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1946,
       "existTo": null,
       "visualGroup": "pan-arab",
@@ -7607,6 +7884,7 @@
         68.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1991,
       "existTo": null,
       "visualGroup": "blue-yellow",
@@ -7651,6 +7929,7 @@
         38.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1963,
       "existTo": null,
       "visualGroup": "unique",
@@ -7704,6 +7983,7 @@
         75.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1991,
       "existTo": null,
       "visualGroup": "red-star",
@@ -7756,6 +8036,7 @@
         173.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1979,
       "existTo": null,
       "visualGroup": "unique",
@@ -7805,6 +8086,7 @@
         21.17
       ],
       "unScope": false,
+      "legalStatus": "limited-recognition",
       "existFrom": 2008,
       "existTo": null,
       "visualGroup": "unique",
@@ -7843,6 +8125,7 @@
         45.75
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1961,
       "existTo": null,
       "visualGroup": "pan-arab",
@@ -7897,6 +8180,7 @@
         105.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1953,
       "existTo": null,
       "visualGroup": "unique",
@@ -7955,6 +8239,7 @@
         28.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1966,
       "existTo": null,
       "visualGroup": "unique",
@@ -8026,6 +8311,7 @@
         25.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1918,
       "existTo": null,
       "visualGroup": "bicolor-rw",
@@ -8083,6 +8369,7 @@
         -9.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "stripes-rwb",
@@ -8119,6 +8406,38 @@
       ]
     },
     {
+      "id": "liberland",
+      "nameEs": "Liberland",
+      "nameEn": "Liberland",
+      "aliases": [
+        "República Libre de Liberland"
+      ],
+      "capitalEs": "Gornja Siga",
+      "continent": "europe",
+      "unScope": false,
+      "legalStatus": "micronation",
+      "existFrom": 2015,
+      "existTo": null,
+      "visualGroup": "blue-yellow",
+      "colors": [
+        "yellow",
+        "black",
+        "blue"
+      ],
+      "flags": [
+        {
+          "svg": "extra/liberland.svg",
+          "from": 2015,
+          "to": null,
+          "title": "República Libre de Liberland",
+          "note": "Micronación autoproclamada en una franja ribereña entre Croacia y Serbia; sin reconocimiento oficial.",
+          "ratio": "3:2"
+        }
+      ],
+      "memberships": [],
+      "ratio": "3:2"
+    },
+    {
       "id": "ly",
       "iso2": "ly",
       "nameEs": "Libia",
@@ -8137,6 +8456,7 @@
         17.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1951,
       "existTo": null,
       "visualGroup": "pan-arab",
@@ -8221,6 +8541,7 @@
         9.53
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -8266,6 +8587,7 @@
         24.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1918,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -8328,6 +8650,7 @@
         6.17
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "tri-h-rwb",
@@ -8387,6 +8710,7 @@
         35.83
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1943,
       "existTo": null,
       "visualGroup": "unique",
@@ -8437,6 +8761,7 @@
         113.55
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -8477,6 +8802,7 @@
         22.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1991,
       "existTo": null,
       "visualGroup": "red-star",
@@ -8536,6 +8862,7 @@
         47.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "red-green",
@@ -8582,6 +8909,7 @@
         112.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1957,
       "existTo": null,
       "visualGroup": "stripes-rwb",
@@ -8632,6 +8960,7 @@
         34.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1964,
       "existTo": null,
       "visualGroup": "unique",
@@ -8704,6 +9033,7 @@
         73.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1965,
       "existTo": null,
       "visualGroup": "crescent",
@@ -8753,6 +9083,7 @@
         -4.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -8812,6 +9143,7 @@
         14.58
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1964,
       "existTo": null,
       "visualGroup": "bicolor-rw",
@@ -8865,6 +9197,7 @@
         -5.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1956,
       "existTo": null,
       "visualGroup": "red-star",
@@ -8921,6 +9254,7 @@
         -61.0
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -8960,6 +9294,7 @@
         57.55
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1968,
       "existTo": null,
       "visualGroup": "unique",
@@ -9015,6 +9350,7 @@
         -12.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -9078,6 +9414,7 @@
         45.17
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -9115,6 +9452,7 @@
         158.25
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1986,
       "existTo": null,
       "visualGroup": "blue-white-blue",
@@ -9160,6 +9498,7 @@
         29.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1991,
       "existTo": null,
       "visualGroup": "tri-v-byr",
@@ -9203,6 +9542,7 @@
         105.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1911,
       "existTo": null,
       "visualGroup": "unique",
@@ -9246,6 +9586,7 @@
         19.3
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 2006,
       "existTo": null,
       "visualGroup": "red-star",
@@ -9303,6 +9644,7 @@
         -62.2
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -9344,6 +9686,7 @@
         35.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1975,
       "existTo": null,
       "visualGroup": "unique",
@@ -9401,6 +9744,7 @@
         98.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1948,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -9468,6 +9812,7 @@
         -102.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "tri-v-gwo",
@@ -9535,6 +9880,7 @@
         7.4
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "bicolor-rw",
@@ -9578,6 +9924,7 @@
         17.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1990,
       "existTo": null,
       "visualGroup": "unique",
@@ -9636,6 +9983,7 @@
         166.92
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1968,
       "existTo": null,
       "visualGroup": "unique",
@@ -9684,6 +10032,7 @@
         84.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -9727,6 +10076,7 @@
         -85.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "blue-white-blue",
@@ -9789,6 +10139,7 @@
         8.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "unique",
@@ -9834,7 +10185,8 @@
       "nameEs": "Niue",
       "nameEn": "Niue",
       "aliases": [
-        "NU"
+        "NU",
+        "Niue"
       ],
       "capitalEs": "Alofi",
       "continent": "oceania",
@@ -9843,8 +10195,9 @@
         -19.03,
         -169.87
       ],
-      "unScope": false,
-      "existFrom": 1900,
+      "unScope": true,
+      "legalStatus": "free-association",
+      "existFrom": 1974,
       "existTo": null,
       "visualGroup": "union-jack",
       "colors": [
@@ -9856,13 +10209,20 @@
       "flags": [
         {
           "svg": "iso/nu.svg",
-          "from": 1900,
+          "from": 1974,
           "to": null,
           "title": "Bandera oficial de Niue",
+          "note": "Estado soberano en libre asociación con Nueva Zelanda; reconocido como Estado no miembro en agencias de la ONU.",
           "ratio": "2:1"
         }
       ],
-      "memberships": []
+      "memberships": [
+        {
+          "org": "un",
+          "from": 1974,
+          "to": null
+        }
+      ]
     },
     {
       "id": "no",
@@ -9886,6 +10246,7 @@
         10.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1905,
       "existTo": null,
       "visualGroup": "nordic-cross",
@@ -9942,6 +10303,7 @@
         165.5
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -9978,6 +10340,7 @@
         174.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1907,
       "existTo": null,
       "visualGroup": "union-jack",
@@ -10041,6 +10404,7 @@
         8.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "tri-h-owg",
@@ -10090,6 +10454,7 @@
         57.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "pan-arab",
@@ -10120,6 +10485,39 @@
       ]
     },
     {
+      "id": "south-ossetia",
+      "nameEs": "Osetia del Sur",
+      "nameEn": "South Ossetia",
+      "aliases": [
+        "Alania",
+        "South Ossetia"
+      ],
+      "capitalEs": "Tsjinvali",
+      "continent": "asia",
+      "unScope": false,
+      "legalStatus": "limited-recognition",
+      "existFrom": 1991,
+      "existTo": null,
+      "visualGroup": "tri-h-rwg",
+      "colors": [
+        "white",
+        "red",
+        "yellow"
+      ],
+      "flags": [
+        {
+          "svg": "extra/south-ossetia.svg",
+          "from": 1991,
+          "to": null,
+          "title": "República de Osetia del Sur",
+          "note": "Estado con reconocimiento limitado reclamado por Georgia; tricolor blanco, rojo y amarillo.",
+          "ratio": "2:1"
+        }
+      ],
+      "memberships": [],
+      "ratio": "2:1"
+    },
+    {
       "id": "pk",
       "iso2": "pk",
       "nameEs": "Pakistán",
@@ -10139,6 +10537,7 @@
         70.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1947,
       "existTo": null,
       "visualGroup": "crescent",
@@ -10185,6 +10584,7 @@
         134.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1994,
       "existTo": null,
       "visualGroup": "blue-yellow",
@@ -10228,6 +10628,7 @@
         35.2
       ],
       "unScope": true,
+      "legalStatus": "un-observer",
       "existFrom": 1988,
       "existTo": null,
       "visualGroup": "pan-arab",
@@ -10277,6 +10678,7 @@
         -80.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1903,
       "existTo": null,
       "visualGroup": "unique",
@@ -10333,6 +10735,7 @@
         147.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1975,
       "existTo": null,
       "visualGroup": "black-red-gold",
@@ -10383,6 +10786,7 @@
         -58.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "tri-h-rwb",
@@ -10451,6 +10855,7 @@
         5.75
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "tri-h-rwb",
@@ -10515,6 +10920,7 @@
         -76.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "bicolor-rw",
@@ -10577,6 +10983,7 @@
         -140.0
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -10616,6 +11023,7 @@
         20.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1918,
       "existTo": null,
       "visualGroup": "bicolor-rw",
@@ -10684,6 +11092,7 @@
         -8.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "red-green",
@@ -10744,6 +11153,38 @@
       ]
     },
     {
+      "id": "sealand",
+      "nameEs": "Principado de Sealand",
+      "nameEn": "Principality of Sealand",
+      "aliases": [
+        "Sealand"
+      ],
+      "capitalEs": "HM Fort Roughs",
+      "continent": "europe",
+      "unScope": false,
+      "legalStatus": "micronation",
+      "existFrom": 1967,
+      "existTo": null,
+      "visualGroup": "bicolor-rw",
+      "colors": [
+        "red",
+        "white",
+        "black"
+      ],
+      "flags": [
+        {
+          "svg": "extra/sealand.svg",
+          "from": 1967,
+          "to": null,
+          "title": "Principado de Sealand",
+          "note": "Micronación autoproclamada en una plataforma militar del mar del Norte; sin estatus legal internacional.",
+          "ratio": "3:2"
+        }
+      ],
+      "memberships": [],
+      "ratio": "3:2"
+    },
+    {
       "id": "pr",
       "iso2": "pr",
       "nameEs": "Puerto Rico",
@@ -10761,6 +11202,7 @@
         -66.5
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "stripes-rwb",
@@ -10832,7 +11274,8 @@
           "from": 1939,
           "to": 1945
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "gb",
@@ -10857,6 +11300,7 @@
         -2.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "union-jack",
@@ -10936,6 +11380,7 @@
         21.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "unique",
@@ -10987,6 +11432,7 @@
         15.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -11046,6 +11492,7 @@
         25.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "unique",
@@ -11128,6 +11575,7 @@
         -70.67
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -11171,6 +11619,40 @@
       ]
     },
     {
+      "id": "northern-cyprus",
+      "nameEs": "República Turca del Norte de Chipre",
+      "nameEn": "Northern Cyprus",
+      "aliases": [
+        "Chipre del Norte",
+        "RTNC",
+        "TRNC",
+        "Northern Cyprus"
+      ],
+      "capitalEs": "Nicosia Norte",
+      "continent": "europe",
+      "unScope": false,
+      "legalStatus": "limited-recognition",
+      "existFrom": 1983,
+      "existTo": null,
+      "visualGroup": "crescent",
+      "colors": [
+        "white",
+        "red"
+      ],
+      "flags": [
+        {
+          "svg": "extra/northern-cyprus.svg",
+          "from": 1984,
+          "to": null,
+          "title": "República Turca del Norte de Chipre",
+          "note": "Estado de facto reconocido únicamente por Turquía; media luna y estrella rojas entre dos franjas.",
+          "ratio": "3:2"
+        }
+      ],
+      "memberships": [],
+      "ratio": "3:2"
+    },
+    {
       "id": "re",
       "iso2": "re",
       "nameEs": "Reunión",
@@ -11188,6 +11670,7 @@
         55.5
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -11236,7 +11719,8 @@
           "ratio": "2:1"
         }
       ],
-      "memberships": []
+      "memberships": [],
+      "legalStatus": "historical"
     },
     {
       "id": "ssr-ru",
@@ -11275,7 +11759,8 @@
           "from": 1922,
           "to": 1991
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "ssr-am",
@@ -11314,7 +11799,8 @@
           "from": 1922,
           "to": 1991
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "ssr-az",
@@ -11353,7 +11839,8 @@
           "from": 1922,
           "to": 1991
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "ssr-by",
@@ -11392,7 +11879,8 @@
           "from": 1922,
           "to": 1991
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "ssr-ee",
@@ -11431,7 +11919,8 @@
           "from": 1940,
           "to": 1991
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "ssr-ge",
@@ -11470,7 +11959,8 @@
           "from": 1922,
           "to": 1991
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "ssr-kz",
@@ -11509,7 +11999,8 @@
           "from": 1936,
           "to": 1991
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "ssr-kg",
@@ -11548,7 +12039,8 @@
           "from": 1936,
           "to": 1991
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "ssr-lv",
@@ -11587,7 +12079,8 @@
           "from": 1940,
           "to": 1991
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "ssr-lt",
@@ -11626,7 +12119,8 @@
           "from": 1940,
           "to": 1991
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "ssr-md",
@@ -11665,7 +12159,8 @@
           "from": 1940,
           "to": 1991
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "ssr-tj",
@@ -11704,7 +12199,8 @@
           "from": 1929,
           "to": 1991
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "ssr-tm",
@@ -11743,7 +12239,8 @@
           "from": 1924,
           "to": 1991
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "ssr-ua",
@@ -11782,7 +12279,8 @@
           "from": 1922,
           "to": 1991
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "ssr-uz",
@@ -11821,7 +12319,8 @@
           "from": 1924,
           "to": 1991
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "rw",
@@ -11843,6 +12342,7 @@
         30.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1962,
       "existTo": null,
       "visualGroup": "blue-yellow",
@@ -11907,6 +12407,7 @@
         25.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "tri-v-byr",
@@ -12009,6 +12510,7 @@
         100.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "tri-h-wbr",
@@ -12094,6 +12596,7 @@
         -63.95
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -12131,6 +12634,7 @@
         -172.33
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1962,
       "existTo": null,
       "visualGroup": "canton-rwb",
@@ -12180,6 +12684,7 @@
         -170.0
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -12219,6 +12724,7 @@
         -63.42
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -12254,6 +12760,7 @@
         -62.75
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1983,
       "existTo": null,
       "visualGroup": "unique",
@@ -12309,6 +12816,7 @@
         12.42
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -12352,6 +12860,7 @@
         -56.33
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -12386,6 +12895,7 @@
         -61.2
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1979,
       "existTo": null,
       "visualGroup": "unique",
@@ -12438,6 +12948,7 @@
         -5.72
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -12473,6 +12984,7 @@
         -60.97
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1979,
       "existTo": null,
       "visualGroup": "blue-yellow",
@@ -12525,6 +13037,7 @@
         7.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1975,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -12575,6 +13088,7 @@
         -14.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -12628,6 +13142,7 @@
         21.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 2006,
       "existTo": null,
       "visualGroup": "tri-h-rwb",
@@ -12675,6 +13190,7 @@
         55.67
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1976,
       "existTo": null,
       "visualGroup": "unique",
@@ -12739,6 +13255,7 @@
         -11.5
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1961,
       "existTo": null,
       "visualGroup": "unique",
@@ -12794,6 +13311,7 @@
         103.8
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1965,
       "existTo": null,
       "visualGroup": "bicolor-rw",
@@ -12845,6 +13363,7 @@
         -63.05
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -12884,6 +13403,7 @@
         38.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1946,
       "existTo": null,
       "visualGroup": "pan-arab",
@@ -12964,6 +13484,47 @@
       ]
     },
     {
+      "id": "smom",
+      "nameEs": "Soberana Orden Militar de Malta",
+      "nameEn": "Sovereign Military Order of Malta",
+      "aliases": [
+        "Orden de Malta",
+        "SMOM",
+        "Orden Soberana Militar de Malta",
+        "Order of Malta"
+      ],
+      "capitalEs": "Roma (Sede extraterritorial)",
+      "continent": "europe",
+      "unScope": true,
+      "legalStatus": "sui-generis",
+      "unObserver": true,
+      "existFrom": 1900,
+      "existTo": null,
+      "visualGroup": "bicolor-rw",
+      "colors": [
+        "red",
+        "white"
+      ],
+      "flags": [
+        {
+          "svg": "extra/smom.svg",
+          "from": 1130,
+          "to": null,
+          "title": "Bandera de la Soberana Orden Militar de Malta",
+          "note": "Entidad sui generis observadora en la ONU sin territorio propio, con relaciones diplomáticas con más de 100 países.",
+          "ratio": "3:2"
+        }
+      ],
+      "memberships": [
+        {
+          "org": "un",
+          "from": 1994,
+          "to": null
+        }
+      ],
+      "ratio": "3:2"
+    },
+    {
       "id": "so",
       "iso2": "so",
       "nameEs": "Somalia",
@@ -12982,6 +13543,7 @@
         49.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "blue-white-blue",
@@ -13017,6 +13579,40 @@
       ]
     },
     {
+      "id": "somaliland",
+      "nameEs": "Somalilandia",
+      "nameEn": "Somaliland",
+      "aliases": [
+        "República de Somalilandia",
+        "Somaliland"
+      ],
+      "capitalEs": "Hargeisa",
+      "continent": "africa",
+      "unScope": false,
+      "legalStatus": "limited-recognition",
+      "existFrom": 1991,
+      "existTo": null,
+      "visualGroup": "pan-arab",
+      "colors": [
+        "green",
+        "white",
+        "red",
+        "black"
+      ],
+      "flags": [
+        {
+          "svg": "extra/somaliland.svg",
+          "from": 1996,
+          "to": null,
+          "title": "República de Somalilandia",
+          "note": "Estado independiente de facto desde 1991; reconocido formalmente por Israel en diciembre de 2025.",
+          "ratio": "2:1"
+        }
+      ],
+      "memberships": [],
+      "ratio": "2:1"
+    },
+    {
       "id": "lk",
       "iso2": "lk",
       "nameEs": "Sri Lanka",
@@ -13037,6 +13633,7 @@
         81.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1948,
       "existTo": null,
       "visualGroup": "unique",
@@ -13089,6 +13686,7 @@
         24.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1910,
       "existTo": null,
       "visualGroup": "unique",
@@ -13182,6 +13780,7 @@
         30.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1956,
       "existTo": null,
       "visualGroup": "pan-arab",
@@ -13243,6 +13842,7 @@
         30.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 2011,
       "existTo": null,
       "visualGroup": "unique",
@@ -13294,6 +13894,7 @@
         15.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "nordic-cross",
@@ -13356,6 +13957,7 @@
         8.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "bicolor-rw",
@@ -13406,6 +14008,7 @@
         -56.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1975,
       "existTo": null,
       "visualGroup": "unique",
@@ -13444,8 +14047,11 @@
       "nameEn": "Western Sahara",
       "aliases": [
         "EH",
+        "RASD",
         "República Árabe Saharaui Democrática",
-        "Taneẓroft Tutrimt"
+        "Sáhara",
+        "Taneẓroft Tutrimt",
+        "Western Sahara"
       ],
       "capitalEs": "El Aaiún",
       "continent": "africa",
@@ -13455,6 +14061,7 @@
         -13.0
       ],
       "unScope": false,
+      "legalStatus": "limited-recognition",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "pan-arab",
@@ -13469,10 +14076,17 @@
           "from": 1900,
           "to": null,
           "title": "Bandera oficial de Sáhara Occidental",
+          "note": "República Árabe Saharaui Democrática (RASD); miembro de la Unión Africana con control parcial del Sáhara Occidental.",
           "ratio": "2:1"
         }
       ],
-      "memberships": []
+      "memberships": [
+        {
+          "org": "african-union",
+          "from": 1982,
+          "to": null
+        }
+      ]
     },
     {
       "id": "th",
@@ -13498,6 +14112,7 @@
         100.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -13580,6 +14195,7 @@
         121.0
       ],
       "unScope": false,
+      "legalStatus": "limited-recognition",
       "existFrom": 1949,
       "existTo": null,
       "visualGroup": "canton-rwb",
@@ -13619,6 +14235,7 @@
         35.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1961,
       "existTo": null,
       "visualGroup": "unique",
@@ -13676,6 +14293,7 @@
         71.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1991,
       "existTo": null,
       "visualGroup": "tri-h-rwg",
@@ -13716,6 +14334,7 @@
         71.5
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -13759,6 +14378,7 @@
         69.17
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -13799,6 +14419,7 @@
         125.92
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 2002,
       "existTo": null,
       "visualGroup": "black-red-gold",
@@ -13849,6 +14470,7 @@
         1.17
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1960,
       "existTo": null,
       "visualGroup": "pan-african",
@@ -13902,6 +14524,7 @@
         -175.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1970,
       "existTo": null,
       "visualGroup": "bicolor-rw",
@@ -13932,6 +14555,39 @@
       ]
     },
     {
+      "id": "transnistria",
+      "nameEs": "Transnistria",
+      "nameEn": "Transnistria",
+      "aliases": [
+        "Pridnestrovia",
+        "Transnistria"
+      ],
+      "capitalEs": "Tiráspol",
+      "continent": "europe",
+      "unScope": false,
+      "legalStatus": "limited-recognition",
+      "existFrom": 1990,
+      "existTo": null,
+      "visualGroup": "red-star",
+      "colors": [
+        "red",
+        "green",
+        "yellow"
+      ],
+      "flags": [
+        {
+          "svg": "extra/transnistria.svg",
+          "from": 1991,
+          "to": null,
+          "title": "República Moldava Pridnestroviana",
+          "note": "Estado de facto al este de Moldavia sin reconocimiento de miembros de la ONU; conserva la bandera de la RSS de Moldavia.",
+          "ratio": "2:1"
+        }
+      ],
+      "memberships": [],
+      "ratio": "2:1"
+    },
+    {
       "id": "tt",
       "iso2": "tt",
       "nameEs": "Trinidad y Tobago",
@@ -13949,6 +14605,7 @@
         -61.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1962,
       "existTo": null,
       "visualGroup": "unique",
@@ -13999,6 +14656,7 @@
         60.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1991,
       "existTo": null,
       "visualGroup": "crescent",
@@ -14047,6 +14705,7 @@
         35.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1923,
       "existTo": null,
       "visualGroup": "crescent",
@@ -14097,6 +14756,7 @@
         178.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1978,
       "existTo": null,
       "visualGroup": "union-jack",
@@ -14160,7 +14820,8 @@
           "ratio": "8:5"
         }
       ],
-      "memberships": []
+      "memberships": [],
+      "legalStatus": "historical"
     },
     {
       "id": "tn",
@@ -14181,6 +14842,7 @@
         9.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1956,
       "existTo": null,
       "visualGroup": "crescent",
@@ -14232,6 +14894,7 @@
         32.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1991,
       "existTo": null,
       "visualGroup": "blue-yellow",
@@ -14275,6 +14938,7 @@
         32.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1962,
       "existTo": null,
       "visualGroup": "black-red-gold",
@@ -14379,7 +15043,8 @@
           "from": 1955,
           "to": 1991
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "uy",
@@ -14399,6 +15064,7 @@
         -56.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "blue-white-blue",
@@ -14464,6 +15130,7 @@
         64.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1991,
       "existTo": null,
       "visualGroup": "crescent",
@@ -14510,6 +15177,7 @@
         167.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1980,
       "existTo": null,
       "visualGroup": "unique",
@@ -14559,6 +15227,7 @@
         -66.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "tri-h-ybr",
@@ -14637,6 +15306,7 @@
         107.83
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1945,
       "existTo": null,
       "visualGroup": "red-star",
@@ -14696,7 +15366,8 @@
           "ratio": "3:2"
         }
       ],
-      "memberships": []
+      "memberships": [],
+      "legalStatus": "historical"
     },
     {
       "id": "wf",
@@ -14715,6 +15386,7 @@
         -176.2
       ],
       "unScope": false,
+      "legalStatus": "territory",
       "existFrom": 1900,
       "existTo": null,
       "visualGroup": "unique",
@@ -14753,6 +15425,7 @@
         48.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1990,
       "existTo": null,
       "visualGroup": "pan-arab",
@@ -14825,7 +15498,8 @@
           "from": 1962,
           "to": 1989
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "hist-south-yemen",
@@ -14870,7 +15544,8 @@
           "from": 1967,
           "to": 1989
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "hist-yugoslavia",
@@ -14957,7 +15632,8 @@
           "from": 1945,
           "to": 2005
         }
-      ]
+      ],
+      "legalStatus": "historical"
     },
     {
       "id": "zm",
@@ -14977,6 +15653,7 @@
         30.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1964,
       "existTo": null,
       "visualGroup": "unique",
@@ -15031,6 +15708,7 @@
         30.0
       ],
       "unScope": true,
+      "legalStatus": "un-member",
       "existFrom": 1980,
       "existTo": null,
       "visualGroup": "pan-african",

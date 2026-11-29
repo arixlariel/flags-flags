@@ -23,6 +23,16 @@ export interface OrgMembership {
   to: number | null;
 }
 
+export type LegalStatus =
+  | 'un-member'
+  | 'un-observer'
+  | 'free-association'
+  | 'sui-generis'
+  | 'limited-recognition'
+  | 'territory'
+  | 'micronation'
+  | 'historical';
+
 export interface FlagEntity {
   id: string;
   iso2?: string;
@@ -35,8 +45,10 @@ export interface FlagEntity {
   continent: Exclude<ContinentId, 'all'>;
   subregion?: string;
   latlng?: [number, number];
-  /** True for the 193 UN members + 2 UN observers (Vatican City & Palestine = 195) */
+  /** True for the ONU scope: 193 members + 2 observers + 2 free association (Cook, Niue) + Antarctica + SMOM (199 today) */
   unScope: boolean;
+  /** Legal status category matching international law spectrum */
+  legalStatus: LegalStatus;
   /** True if the entity is an observer state rather than full member */
   unObserver?: boolean;
   /** True if the entity is dissolved/historical (e.g. USSR, Yugoslavia, Austria-Hungary) */

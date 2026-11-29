@@ -29,8 +29,7 @@ export const Header: React.FC<HeaderProps> = ({
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b-[1.5px] border-[#141923]/15 dark:border-slate-800 bg-[#FFFDF8]/92 dark:bg-[#090D16]/90 backdrop-blur-md">
-      {/* 4-tincture heraldic top stripe */}
+    <header className="sticky top-0 z-40 border-b border-slate-900/10 dark:border-white/10 bg-[#F6F4EF]/85 dark:bg-[#070A12]/85 backdrop-blur-xl">
       <div className="heraldic-ribbon w-full" aria-hidden="true" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -40,25 +39,23 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={() => onChangeTab('play')}
           className="flex items-center gap-3 group focus:outline-none"
         >
-          <span className="w-10 h-10 rounded-xl bg-[#141923] dark:bg-[#F3EFE6] border-[1.5px] border-[#141923] dark:border-white/20 shadow-stamp-sm dark:shadow-none flex items-center justify-center group-hover:-translate-y-0.5 transition-transform">
+          <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-800 dark:to-slate-950 ring-1 ring-slate-900/15 dark:ring-white/15 shadow-md flex items-center justify-center group-hover:scale-105 transition-transform">
             <svg viewBox="0 0 64 64" className="w-6 h-6" fill="none" aria-hidden="true">
-              <path d="M16 11v42" className="stroke-[#FFFDF8] dark:stroke-[#141923]" strokeWidth="5" strokeLinecap="round" />
-              <path d="M20 14h28l-6 10 6 10H20V14z" fill="#1D4ED8" />
-              <path d="M20 14h28l-4 6.7H20V14z" fill="#D93829" />
-              <path d="M20 27.3h24L48 34H20v-6.7z" fill="#E5A00D" />
-              <circle cx="29" cy="24" r="2.7" fill="#FFFDF8" />
+              <path d="M16 11v42" stroke="#F8FAFC" strokeWidth="4.8" strokeLinecap="round" />
+              <path d="M20 14h28l-6 10 6 10H20V14z" fill="#2563EB" />
+              <path d="M20 14h28l-4 6.7H20V14z" fill="#E11D48" />
+              <path d="M20 27.3h24L48 34H20v-6.7z" fill="#F59E0B" />
+              <circle cx="29" cy="24" r="2.7" fill="#FFFFFF" />
             </svg>
           </span>
           <div className="text-left leading-none">
-            <div className="font-display font-bold text-lg sm:text-xl tracking-tight text-[#141923] dark:text-[#FFFDF8] flex items-center">
-              <span>FLAGS</span>
-              <span className="text-[#D93829] dark:text-[#F04E3E] mx-0.5 font-extrabold">.</span>
-              <span className="font-mono text-base sm:text-lg tracking-tighter text-[#1D4ED8] dark:text-[#60A5FA]">
-                flags
-              </span>
+            <div className="font-display font-bold text-lg sm:text-xl tracking-tight text-slate-950 dark:text-white flex items-baseline">
+              <span>flags</span>
+              <span className="text-[#E11D48] dark:text-[#FB7185] font-extrabold">.</span>
+              <span className="text-[#2563EB] dark:text-[#60A5FA]">flags</span>
             </div>
-            <span className="hidden sm:block font-mono text-[9.5px] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 mt-1">
-              ATLAS · 1900—2026
+            <span className="hidden sm:block font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 mt-0.5">
+              Atlas Vexilológico
             </span>
           </div>
         </button>
@@ -66,7 +63,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Primary Navigation */}
         <nav
           aria-label="Navegación principal"
-          className="flex items-center gap-1 p-1 rounded-xl bg-[#EBE6DA] dark:bg-[#111726] border border-[#141923]/12 dark:border-slate-800"
+          className="flex items-center gap-1 p-1 rounded-2xl bg-slate-900/[0.05] dark:bg-white/[0.05] ring-1 ring-slate-900/[0.06] dark:ring-white/[0.08]"
         >
           {navItems.map((item) => {
             const active = activeTab === item.id;
@@ -75,10 +72,10 @@ export const Header: React.FC<HeaderProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => onChangeTab(item.id)}
-                className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all ${
+                className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                   active
-                    ? 'bg-[#141923] dark:bg-[#D93829] text-[#FFFDF8] shadow-sm'
-                    : 'text-[#334155] dark:text-slate-400 hover:text-[#141923] dark:hover:text-white'
+                    ? 'bg-slate-950 dark:bg-white text-white dark:text-slate-950 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                 }`}
               >
                 {item.icon}
@@ -92,15 +89,15 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-2">
           {stats.totalAnswered > 0 && (
             <div
-              className="hidden md:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#EBE6DA]/80 dark:bg-[#111726] border border-[#141923]/12 dark:border-slate-800 text-xs font-mono"
+              className="hidden md:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-white/[0.05] ring-1 ring-slate-900/10 dark:ring-white/10 text-xs font-mono"
               title="Tu racha máxima y precisión global"
             >
-              <span className="inline-flex items-center gap-1 text-[#C88212] dark:text-amber-400 font-bold">
+              <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-bold">
                 <Flame className="w-3.5 h-3.5" />
                 {stats.bestStreak}
               </span>
-              <span className="text-slate-400 dark:text-slate-700">/</span>
-              <span className="inline-flex items-center gap-1 text-[#15803D] dark:text-emerald-400 font-bold">
+              <span className="text-slate-300 dark:text-slate-700">/</span>
+              <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
                 <Trophy className="w-3.5 h-3.5" />
                 {accuracy}%
               </span>
@@ -110,8 +107,8 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Cambiar a modo papel claro' : 'Cambiar a modo atlas oscuro'}
-            className="w-9 h-9 rounded-xl border-[1.5px] border-[#141923]/20 dark:border-slate-700 bg-[#FFFDF8] dark:bg-[#111726] flex items-center justify-center text-[#141923] dark:text-slate-200 hover:border-[#D93829] dark:hover:border-[#F04E3E] transition-colors"
+            aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            className="w-9 h-9 rounded-xl bg-white/80 dark:bg-white/[0.06] ring-1 ring-slate-900/10 dark:ring-white/10 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:ring-[#E11D48] dark:hover:ring-[#FB7185] transition-all"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>

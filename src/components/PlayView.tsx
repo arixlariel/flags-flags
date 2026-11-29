@@ -43,6 +43,7 @@ interface PlayViewProps {
   dataset: Dataset;
   year: number;
   pool: ResolvedEntity[];
+  yearAllPool: ResolvedEntity[];
   activeOrgs: Array<OrganizationDef & { memberCount: number }>;
   continent: ContinentId;
   onChangeContinent: (c: ContinentId) => void;
@@ -73,27 +74,27 @@ const MODE_CARDS: Array<{
 }> = [
   {
     id: 'multiple',
-    title: 'Opciones múltiples',
-    desc: '4 opciones clásicas rápidas con atajos 1–4.',
+    title: 'Clásico',
+    desc: 'Adivina el estado que representa una bandera entre seis opciones',
     icon: <ListChecks className="w-5 h-5" />,
   },
   {
     id: 'trap',
     title: 'Modo Trampa',
-    desc: 'Te enfrenta a banderas gemelas o muy parecidas.',
+    desc: 'Seis opciones con banderas gemelas o visualmente muy parecidas',
     badge: 'Difícil',
     icon: <ShieldAlert className="w-5 h-5" />,
   },
   {
     id: 'reverse',
     title: 'Modo Inverso',
-    desc: 'Te damos el país y eliges cuál es su bandera.',
+    desc: 'Te damos el nombre del estado y eliges su bandera entre cuatro',
     icon: <Layers className="w-5 h-5" />,
   },
   {
     id: 'typing',
     title: 'Escribir + Pistas',
-    desc: 'Sin opciones: escribe el nombre (ES/EN) y pide pistas.',
+    desc: 'Sin opciones: escribe el nombre en español o inglés y pide pistas',
     icon: <Keyboard className="w-5 h-5" />,
   },
 ];
@@ -102,6 +103,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
   dataset,
   year,
   pool,
+  yearAllPool,
   activeOrgs,
   continent,
   onChangeContinent,
@@ -140,7 +142,6 @@ export const PlayView: React.FC<PlayViewProps> = ({
 
   const currentItem = queue[index] || null;
   const orgsLocked = continent !== 'all';
-  const isAntarctica = continent === 'antarctica';
 
   const targetQuestionCount = useMemo(() => {
     if (lengthMode === 'blitz') return Math.min(15, pool.length);
@@ -153,7 +154,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
     return () => onPlayingChange(false);
   }, [phase, onPlayingChange]);
 
-  // Preload upcoming 3 flag SVGs for 0ms transitions
+  // Preload upcoming 3 SVGs for instant transitions
   useEffect(() => {
     if (phase !== 'playing') return;
     for (let offset = 1; offset <= 3; offset++) {
@@ -173,14 +174,17 @@ export const PlayView: React.FC<PlayViewProps> = ({
       setTypingValue('');
       setHintLevel(0);
       if (activeMode !== 'typing') {
-        const optPool = fullPool.length >= 4 ? fullPool : pool;
-        setOptions(pickQuizOptions(targetItem, optPool, 4, activeMode === 'trap'));
+        const optCount = activeMode === 'reverse' ? 4 : 6;
+        const optPool = fullPool.length >= optCount ? fullPool : pool;
+        setOptions(
+          pickQuizOptions(targetItem, optPool, optCount, activeMode === 'trap', yearAllPool),
+        );
       } else {
         setOptions([]);
         setTimeout(() => inputRef.current?.focus(), 40);
       }
     },
-    [pool],
+    [pool, yearAllPool],
   );
 
   const startQuiz = useCallback(
@@ -258,6 +262,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
     setupRound(queue[nextIdx], pool, mode);
   }, [answered, index, queue, setupRound, pool, mode]);
 
+  // Keyboard shortcuts (1-6 for Clásico/Trampa, 1-4 for Inverso, Enter for next)
   useEffect(() => {
     if (phase !== 'playing') return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -268,7 +273,8 @@ export const PlayView: React.FC<PlayViewProps> = ({
       }
       if (!answered && mode !== 'typing') {
         const num = Number(e.key);
-        if (num >= 1 && num <= 4 && options[num - 1]) {
+        const maxKey = mode === 'reverse' ? 4 : 6;
+        if (num >= 1 && num <= maxKey && options[num - 1]) {
           e.preventDefault();
           handleOptionSelect(options[num - 1]);
         }
@@ -307,22 +313,20 @@ export const PlayView: React.FC<PlayViewProps> = ({
   );
 
   // =========================================================================
-  // SETUP VIEW
+  // SETUP VIEW (4 SEPARATE, DISTINCT CARDS!)
   // =========================================================================
   if (phase === 'setup') {
-    const canStart = pool.length >= (mode === 'typing' ? 1 : 2);
+    const canStart = pool.length >= 1;
     const lengthLabel =
       lengthMode === 'blitz' ? 'Blitz' : lengthMode === 'standard' ? 'Estándar' : 'Completo';
 
     return (
       <div className="space-y-5">
-        {/* 1. Mode Picker */}
-        <section className="atelier-card rounded-2xl p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-              01 · Modalidad de juego
-            </h2>
-          </div>
+        {/* CARD 1: Modo de juego */}
+        <section className="atelier-card rounded-2xl p-5 sm:p-6">
+          <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-950 dark:text-white mb-4">
+            Modo de juego
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {MODE_CARDS.map((card) => {
               const active = mode === card.id;
@@ -331,39 +335,44 @@ export const PlayView: React.FC<PlayViewProps> = ({
                   key={card.id}
                   type="button"
                   onClick={() => setMode(card.id)}
-                  className={`text-left p-3.5 rounded-xl border-[1.5px] transition-all flex flex-col gap-1.5 ${
+                  className={`text-left p-4 rounded-xl border transition-all flex flex-col gap-2 ${
                     active
-                      ? 'border-[#141923] dark:border-[#F04E3E] bg-[#141923] dark:bg-[#D93829]/15 text-[#FFFDF8] dark:text-white shadow-stamp-sm dark:shadow-none'
-                      : 'border-[#141923]/12 dark:border-slate-800 bg-[#F3EFE6]/55 dark:bg-slate-900/40 hover:border-[#D93829]/60 text-[#141923] dark:text-white'
+                      ? 'border-[#E11D48] dark:border-[#F43F5E] bg-slate-950 dark:bg-[#E11D48]/15 text-white shadow-lg shadow-slate-950/10 dark:shadow-[#E11D48]/10 ring-1 ring-[#E11D48]/30'
+                      : 'border-slate-900/10 dark:border-white/10 bg-slate-900/[0.025] dark:bg-white/[0.03] hover:border-slate-900/25 dark:hover:border-white/25 text-slate-950 dark:text-white'
                   }`}
                 >
+                  {/* Icon INLINE on the same horizontal row as title */}
                   <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`${
-                        active
-                          ? 'text-[#E5A00D] dark:text-[#F04E3E]'
-                          : 'text-[#D93829] dark:text-slate-400'
-                      }`}
-                    >
-                      {card.icon}
-                    </span>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`shrink-0 ${
+                          active
+                            ? 'text-[#FB7185]'
+                            : 'text-[#E11D48] dark:text-[#FB7185]'
+                        }`}
+                      >
+                        {card.icon}
+                      </span>
+                      <span className="font-display font-bold text-base truncate">
+                        {card.title}
+                      </span>
+                    </div>
                     {card.badge && (
                       <span
-                        className={`font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                        className={`shrink-0 font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
                           active
-                            ? 'bg-[#D93829] text-white'
-                            : 'bg-[#D93829]/12 text-[#B91C1C] dark:text-rose-300'
+                            ? 'bg-[#E11D48] text-white'
+                            : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
                         }`}
                       >
                         {card.badge}
                       </span>
                     )}
                   </div>
-                  <div className="font-display font-bold text-sm">{card.title}</div>
                   <p
                     className={`text-xs leading-relaxed ${
                       active
-                        ? 'text-slate-300 dark:text-slate-300'
+                        ? 'text-slate-300'
                         : 'text-slate-600 dark:text-slate-400'
                     }`}
                   >
@@ -375,21 +384,88 @@ export const PlayView: React.FC<PlayViewProps> = ({
           </div>
         </section>
 
-        {/* 2. Continents & Sovereignty Scope (ABOVE Organizations!) */}
-        <section className="atelier-card rounded-2xl p-4 sm:p-5 space-y-5">
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-              <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-                02 · Continente y alcance
-              </h2>
-              <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                {continent === 'all'
-                  ? 'Organizaciones desbloqueadas'
-                  : 'Modo continental activo'}
-              </span>
-            </div>
+        {/* CARD 2: Alcance (ONU vs Completo + Continentes — recuadro propio!) */}
+        <section className="atelier-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-950 dark:text-white">
+              Alcance
+            </h2>
+            <span className="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
+              {scope === 'un' ? 'Estándar ONU' : 'Catálogo Completo'} ·{' '}
+              {CONTINENTS.find((c) => c.id === continent)?.label}
+            </span>
+          </div>
 
-            {/* Continent Pills */}
+          {/* Scope Selector: ONU vs Completo */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                onChangeOrganization(null);
+                onChangeScope('un');
+              }}
+              className={`text-left p-4 rounded-xl border transition-all ${
+                !organizationId && scope === 'un'
+                  ? 'border-blue-600 dark:border-blue-400 bg-blue-600/[0.08] dark:bg-blue-500/15 ring-1 ring-blue-600/25'
+                  : 'border-slate-900/10 dark:border-white/10 bg-slate-900/[0.02] dark:bg-white/[0.025] hover:border-blue-500/40'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-display font-bold text-base text-slate-950 dark:text-white">
+                  ONU
+                </span>
+                <span
+                  className={`font-mono text-xs font-bold px-2.5 py-0.5 rounded-md ${
+                    !organizationId && scope === 'un'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-slate-900/[0.06] dark:bg-white/10 text-slate-700 dark:text-slate-300'
+                  }`}
+                >
+                  199 hoy
+                </span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+                Estados soberanos con reconocimiento generalizado (193 miembros, Vaticano, Palestina, Islas Cook y Niue), más la Antártida y la Soberana Orden Militar de Malta.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onChangeOrganization(null);
+                onChangeScope('all');
+              }}
+              className={`text-left p-4 rounded-xl border transition-all ${
+                !organizationId && scope === 'all'
+                  ? 'border-blue-600 dark:border-blue-400 bg-blue-600/[0.08] dark:bg-blue-500/15 ring-1 ring-blue-600/25'
+                  : 'border-slate-900/10 dark:border-white/10 bg-slate-900/[0.02] dark:bg-white/[0.025] hover:border-blue-500/40'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-display font-bold text-base text-slate-950 dark:text-white">
+                  Completo
+                </span>
+                <span
+                  className={`font-mono text-xs font-bold px-2.5 py-0.5 rounded-md ${
+                    !organizationId && scope === 'all'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-slate-900/[0.06] dark:bg-white/10 text-slate-700 dark:text-slate-300'
+                  }`}
+                >
+                  261 hoy
+                </span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+                Todo lo anterior más Estados de reconocimiento limitado (Kosovo, Taiwán, Somalilandia, Abjasia…), países constituyentes, territorios no soberanos y micronaciones.
+              </p>
+            </button>
+          </div>
+
+          {/* Continents */}
+          <div className="pt-4 border-t border-slate-900/8 dark:border-white/8">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+              Continente
+            </div>
             <div className="flex flex-wrap gap-2">
               {CONTINENTS.map((c) => {
                 const active = continent === c.id;
@@ -398,10 +474,10 @@ export const PlayView: React.FC<PlayViewProps> = ({
                     key={c.id}
                     type="button"
                     onClick={() => onChangeContinent(c.id)}
-                    className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-[1.5px] transition-all ${
+                    className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all ${
                       active
-                        ? 'bg-[#141923] dark:bg-[#F3EFE6] text-[#FFFDF8] dark:text-[#141923] border-[#141923] dark:border-[#F3EFE6] shadow-stamp-sm dark:shadow-none'
-                        : 'bg-[#F3EFE6]/60 dark:bg-slate-900/60 text-[#141923] dark:text-slate-300 border-[#141923]/12 dark:border-slate-800 hover:border-[#D93829]'
+                        ? 'bg-slate-950 dark:bg-white text-white dark:text-slate-950 border-transparent shadow-sm'
+                        : 'bg-slate-900/[0.03] dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border-slate-900/10 dark:border-white/10 hover:border-slate-900/30 dark:hover:border-white/30'
                     }`}
                   >
                     {c.label}
@@ -409,219 +485,104 @@ export const PlayView: React.FC<PlayViewProps> = ({
                 );
               })}
             </div>
-
-            {/* Base Sovereignty Scope */}
-            <div className="mt-3.5 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={isAntarctica}
-                onClick={() => {
-                  onChangeOrganization(null);
-                  onChangeScope('un');
-                }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                  isAntarctica
-                    ? 'opacity-45 cursor-not-allowed bg-slate-100 dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800'
-                    : !organizationId && scope === 'un'
-                      ? 'bg-[#1D4ED8] text-white border-[#141923] dark:border-blue-400 shadow-stamp-sm dark:shadow-none'
-                      : 'bg-[#FFFDF8] dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 border-[#141923]/15 dark:border-slate-800 hover:border-[#1D4ED8]'
-                }`}
-              >
-                {isAntarctica && <Lock className="w-3 h-3" />}
-                <span>
-                  {year >= 1945 ? 'ONU + Observadores (195 hoy)' : `Estados soberanos (${year})`}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  onChangeOrganization(null);
-                  onChangeScope('all');
-                }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                  !organizationId && scope === 'all'
-                    ? 'bg-[#1D4ED8] text-white border-[#141923] dark:border-blue-400 shadow-stamp-sm dark:shadow-none'
-                    : 'bg-[#FFFDF8] dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 border-[#141923]/15 dark:border-slate-800 hover:border-[#1D4ED8]'
-                }`}
-              >
-                Todos los territorios e ISO
-              </button>
-
-              {isAntarctica && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-50 dark:bg-sky-500/10 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-500/25">
-                  <Lock className="w-3 h-3 shrink-0" />
-                  <span>Sin países ONU (Tratado Antártico 1959) · 5 territorios antárticos ISO</span>
-                </span>
-              )}
-            </div>
           </div>
+        </section>
 
-          {/* 3. Organizations (BELOW Continents — LOCKED with padlock unless "Todo el mundo" is active!) */}
-          <div className="pt-4 border-t border-[#141923]/10 dark:border-slate-800">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-                  03 · Organizaciones en {year}
-                </h2>
-                {orgsLocked ? (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100/90 dark:bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-300/80 dark:border-amber-500/30">
-                    <Lock className="w-3 h-3" />
-                    <span>Bloqueado · Solo disponible con «Todo el mundo»</span>
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-100/80 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">
-                    <Unlock className="w-3 h-3" />
-                    <span>Disponible</span>
-                  </span>
-                )}
-              </div>
-
+        {/* CARD 3: Organizaciones (recuadro propio separado!) */}
+        <section className="atelier-card rounded-2xl p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-950 dark:text-white">
+                Organizaciones
+              </h2>
               {orgsLocked ? (
-                <button
-                  type="button"
-                  onClick={() => onChangeContinent('all')}
-                  className="text-xs font-bold text-[#D93829] dark:text-[#F04E3E] hover:underline"
-                >
-                  Cambiar a Todo el mundo para desbloquear →
-                </button>
-              ) : organizationId ? (
-                <button
-                  type="button"
-                  onClick={() => onChangeOrganization(null)}
-                  className="text-xs font-bold text-[#1D4ED8] dark:text-blue-400 hover:underline"
-                >
-                  Quitar organización
-                </button>
-              ) : null}
-            </div>
-
-            <div className={`transition-opacity ${orgsLocked ? 'opacity-45 select-none' : 'opacity-100'}`}>
-              {/* Historical Unlocked Organizations */}
-              {historicalOrgs.length > 0 && (
-                <div className="mb-3">
-                  <div className="inline-flex items-center gap-1 font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#B45309] dark:text-amber-400 mb-1.5">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Históricas activas en {year}</span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {historicalOrgs.map((org) => {
-                      const active = !orgsLocked && organizationId === org.id;
-                      return (
-                        <button
-                          key={org.id}
-                          type="button"
-                          disabled={orgsLocked}
-                          onClick={() => onChangeOrganization(active ? null : org.id)}
-                          title={orgsLocked ? 'Selecciona «Todo el mundo» arriba para desbloquear organizaciones' : org.description}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all inline-flex items-center gap-1.5 ${
-                            orgsLocked
-                              ? 'cursor-not-allowed bg-amber-50/50 dark:bg-amber-500/5 text-amber-900/70 dark:text-amber-300/70 border-amber-200/70 dark:border-amber-500/20'
-                              : active
-                                ? 'bg-[#E5A00D] text-[#141923] border-[#141923] shadow-stamp-sm dark:shadow-none'
-                                : 'bg-amber-50/90 dark:bg-amber-500/10 text-amber-900 dark:text-amber-300 border-amber-300/70 dark:border-amber-500/25 hover:border-[#141923]'
-                          }`}
-                        >
-                          {orgsLocked && <Lock className="w-3 h-3 opacity-70" />}
-                          <span>{org.shortEs}</span>
-                          <span className="font-mono text-[10px] opacity-75">{org.memberCount}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/12 text-amber-800 dark:text-amber-300 ring-1 ring-amber-500/30">
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Solo con «Todo el mundo»</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 ring-1 ring-emerald-500/25">
+                  <Unlock className="w-3 h-3" />
+                  <span>Desbloqueadas en {year}</span>
+                </span>
               )}
-
-              {/* Regular Organizations */}
-              <div className="flex flex-wrap gap-1.5">
-                {regularOrgs.map((org) => {
-                  const active = !orgsLocked && organizationId === org.id;
-                  return (
-                    <button
-                      key={org.id}
-                      type="button"
-                      disabled={orgsLocked}
-                      onClick={() => onChangeOrganization(active ? null : org.id)}
-                      title={orgsLocked ? 'Selecciona «Todo el mundo» arriba para desbloquear organizaciones' : org.description}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all inline-flex items-center gap-1.5 ${
-                        orgsLocked
-                          ? 'cursor-not-allowed bg-[#F3EFE6]/50 dark:bg-slate-900/40 text-slate-500 border-[#141923]/10 dark:border-slate-800'
-                          : active
-                            ? 'bg-[#D93829] text-white border-[#141923] dark:border-rose-400 shadow-stamp-sm dark:shadow-none'
-                            : 'bg-[#F3EFE6]/70 dark:bg-slate-900/60 text-[#141923] dark:text-slate-300 border-[#141923]/12 dark:border-slate-800 hover:border-[#D93829]'
-                      }`}
-                    >
-                      {orgsLocked && <Lock className="w-3 h-3 opacity-60" />}
-                      <span>{org.shortEs}</span>
-                      <span className="font-mono text-[10px] opacity-70">{org.memberCount}</span>
-                    </button>
-                  );
-                })}
-              </div>
             </div>
+
+            {orgsLocked ? (
+              <button
+                type="button"
+                onClick={() => onChangeContinent('all')}
+                className="text-xs font-bold text-[#E11D48] dark:text-[#FB7185] hover:underline"
+              >
+                Cambiar a Todo el mundo para desbloquear →
+              </button>
+            ) : organizationId ? (
+              <button
+                type="button"
+                onClick={() => onChangeOrganization(null)}
+                className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline"
+              >
+                Quitar filtro de organización
+              </button>
+            ) : null}
           </div>
 
-          {/* 4. Round Length: Blitz (15) · Estándar (40) · Completo (Todas) */}
-          <div className="pt-4 border-t border-[#141923]/10 dark:border-slate-800">
-            <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 mb-2.5">
-              04 · Duración del test
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {[
-                {
-                  id: 'blitz' as const,
-                  title: 'Blitz',
-                  countLabel: `${Math.min(15, pool.length)} preg.`,
-                  desc: 'Partida rápida de hasta 15 banderas',
-                  icon: <Zap className="w-4 h-4" />,
-                },
-                {
-                  id: 'standard' as const,
-                  title: 'Estándar',
-                  countLabel: `${Math.min(40, pool.length)} preg.`,
-                  desc: 'Reto equilibrado de hasta 40 banderas',
-                  icon: <Target className="w-4 h-4" />,
-                },
-                {
-                  id: 'complete' as const,
-                  title: 'Completo',
-                  countLabel: `Todas (${pool.length})`,
-                  desc: 'El set entero sin dejar ni una bandera',
-                  icon: <Globe2 className="w-4 h-4" />,
-                },
-              ].map((preset) => {
-                const active = lengthMode === preset.id;
+          <div className={`space-y-3.5 transition-opacity ${orgsLocked ? 'opacity-45 select-none' : 'opacity-100'}`}>
+            {historicalOrgs.length > 0 && (
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-400 mb-2">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Históricas activas en {year}</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {historicalOrgs.map((org) => {
+                    const active = !orgsLocked && organizationId === org.id;
+                    return (
+                      <button
+                        key={org.id}
+                        type="button"
+                        disabled={orgsLocked}
+                        onClick={() => onChangeOrganization(active ? null : org.id)}
+                        title={orgsLocked ? 'Selecciona «Todo el mundo» en Alcance para desbloquear' : org.description}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all inline-flex items-center gap-1.5 ${
+                          orgsLocked
+                            ? 'cursor-not-allowed bg-amber-500/5 text-amber-900/70 dark:text-amber-300/70 border-amber-500/20'
+                            : active
+                              ? 'bg-amber-500 text-slate-950 border-transparent shadow-sm'
+                              : 'bg-amber-500/10 text-amber-900 dark:text-amber-300 border-amber-500/25 hover:border-amber-500'
+                        }`}
+                      >
+                        {orgsLocked && <Lock className="w-3 h-3 opacity-70" />}
+                        <span>{org.shortEs}</span>
+                        <span className="font-mono text-[10px] opacity-75">{org.memberCount}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              {regularOrgs.map((org) => {
+                const active = !orgsLocked && organizationId === org.id;
                 return (
                   <button
-                    key={preset.id}
+                    key={org.id}
                     type="button"
-                    onClick={() => setLengthMode(preset.id)}
-                    className={`p-3 rounded-xl border-[1.5px] text-left transition-all flex items-center justify-between gap-3 ${
-                      active
-                        ? 'border-[#141923] dark:border-blue-400 bg-[#1D4ED8]/10 dark:bg-[#1D4ED8]/20 shadow-stamp-sm dark:shadow-none'
-                        : 'border-[#141923]/12 dark:border-slate-800 bg-[#F3EFE6]/50 dark:bg-slate-900/40 hover:border-[#1D4ED8]/50'
+                    disabled={orgsLocked}
+                    onClick={() => onChangeOrganization(active ? null : org.id)}
+                    title={orgsLocked ? 'Selecciona «Todo el mundo» en Alcance para desbloquear' : org.description}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all inline-flex items-center gap-1.5 ${
+                      orgsLocked
+                        ? 'cursor-not-allowed bg-slate-900/[0.03] dark:bg-white/[0.03] text-slate-500 border-slate-900/10 dark:border-white/10'
+                        : active
+                          ? 'bg-[#E11D48] text-white border-transparent shadow-sm'
+                          : 'bg-slate-900/[0.03] dark:bg-white/[0.04] text-slate-800 dark:text-slate-200 border-slate-900/10 dark:border-white/10 hover:border-[#E11D48]/60'
                     }`}
                   >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 font-display font-bold text-sm text-[#141923] dark:text-white">
-                        <span className={active ? 'text-[#D93829] dark:text-[#F04E3E]' : 'text-slate-500'}>
-                          {preset.icon}
-                        </span>
-                        <span>{preset.title}</span>
-                      </div>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 truncate">
-                        {preset.desc}
-                      </p>
-                    </div>
-                    <span
-                      className={`shrink-0 font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg ${
-                        active
-                          ? 'bg-[#141923] dark:bg-[#F3EFE6] text-[#FFFDF8] dark:text-[#141923]'
-                          : 'bg-[#FFFDF8] dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-[#141923]/10 dark:border-slate-700'
-                      }`}
-                    >
-                      {preset.countLabel}
-                    </span>
+                    {orgsLocked && <Lock className="w-3 h-3 opacity-60" />}
+                    <span>{org.shortEs}</span>
+                    <span className="font-mono text-[10px] opacity-70">{org.memberCount}</span>
                   </button>
                 );
               })}
@@ -629,35 +590,93 @@ export const PlayView: React.FC<PlayViewProps> = ({
           </div>
         </section>
 
-        {/* Signature Launch Strip */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl bg-[#141923] dark:bg-[#111726] border-[1.5px] border-[#141923] dark:border-slate-700 shadow-stamp dark:shadow-stamp-dark p-4 sm:p-5 text-[#FFFDF8]">
-          <div>
-            <div className="font-display text-base sm:text-lg font-bold flex items-center gap-2 flex-wrap">
-              <span>
-                {canStart
-                  ? `${lengthLabel} · ${targetQuestionCount} ${targetQuestionCount === 1 ? 'bandera' : 'banderas'} de ${year}`
-                  : 'No hay suficientes banderas con esa combinación'}
-              </span>
-            </div>
-            <p className="font-mono text-xs text-slate-300 mt-1">
-              {organizationId
-                ? `ORG: ${orgMap.get(organizationId)?.shortEs || organizationId}`
-                : `${CONTINENTS.find((c) => c.id === continent)?.label.toUpperCase()} · ${
-                    scope === 'un'
-                      ? year >= 1945
-                        ? 'ONU + OBS.'
-                        : 'SOBERANOS'
-                      : 'TODOS LOS TERRITORIOS'
+        {/* CARD 4: Duración del test (recuadro propio separado!) */}
+        <section className="atelier-card rounded-2xl p-5 sm:p-6">
+          <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-950 dark:text-white mb-4">
+            Duración del test
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {[
+              {
+                id: 'blitz' as const,
+                title: 'Blitz',
+                countLabel: `${Math.min(15, pool.length)} preg.`,
+                desc: 'Partida ágil de hasta 15 banderas',
+                icon: <Zap className="w-4 h-4" />,
+              },
+              {
+                id: 'standard' as const,
+                title: 'Estándar',
+                countLabel: `${Math.min(40, pool.length)} preg.`,
+                desc: 'Sesión equilibrada de hasta 40 banderas',
+                icon: <Target className="w-4 h-4" />,
+              },
+              {
+                id: 'complete' as const,
+                title: 'Completo',
+                countLabel: `Todas (${pool.length})`,
+                desc: 'El repertorio entero sin omitir ninguna',
+                icon: <Globe2 className="w-4 h-4" />,
+              },
+            ].map((preset) => {
+              const active = lengthMode === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setLengthMode(preset.id)}
+                  className={`p-4 rounded-xl border text-left transition-all flex items-center justify-between gap-3 ${
+                    active
+                      ? 'border-blue-600 dark:border-blue-400 bg-blue-600/[0.08] dark:bg-blue-500/15 ring-1 ring-blue-600/25'
+                      : 'border-slate-900/10 dark:border-white/10 bg-slate-900/[0.02] dark:bg-white/[0.025] hover:border-blue-500/40'
                   }`}
-              {' · '}
-              {MODE_CARDS.find((m) => m.id === mode)?.title.toUpperCase()}
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 font-display font-bold text-base text-slate-950 dark:text-white">
+                      <span className={active ? 'text-[#E11D48] dark:text-[#FB7185]' : 'text-slate-500'}>
+                        {preset.icon}
+                      </span>
+                      <span>{preset.title}</span>
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                      {preset.desc}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 font-mono text-xs font-bold px-2.5 py-1 rounded-lg ${
+                      active
+                        ? 'bg-slate-950 dark:bg-white text-white dark:text-slate-950'
+                        : 'bg-slate-900/[0.06] dark:bg-white/10 text-slate-700 dark:text-slate-300'
+                    }`}
+                  >
+                    {preset.countLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Flagship Launch Bar */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-950 via-[#0F172A] to-slate-950 dark:from-[#0E1526] dark:via-[#161F36] dark:to-[#0E1526] border border-slate-800 dark:border-white/10 shadow-xl p-5 sm:p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="relative z-10 text-center sm:text-left">
+            <div className="font-display text-lg sm:text-xl font-bold">
+              {canStart
+                ? `${lengthLabel} · ${targetQuestionCount} ${targetQuestionCount === 1 ? 'bandera' : 'banderas'} (${year})`
+                : 'No hay banderas disponibles con esa combinación'}
+            </div>
+            <p className="text-xs sm:text-sm text-slate-300 mt-1">
+              {MODE_CARDS.find((m) => m.id === mode)?.title} ·{' '}
+              {organizationId
+                ? orgMap.get(organizationId)?.shortEs || organizationId
+                : `${scope === 'un' ? 'ONU' : 'Completo'} · ${CONTINENTS.find((c) => c.id === continent)?.label}`}
             </p>
           </div>
           <button
             type="button"
             disabled={!canStart}
             onClick={() => startQuiz()}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-display font-bold text-sm bg-[#D93829] hover:bg-[#B91C1C] disabled:opacity-40 disabled:cursor-not-allowed text-white border-[1.5px] border-white/20 shadow-md transition-all"
+            className="relative z-10 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-display font-bold text-sm sm:text-base bg-[#E11D48] hover:bg-[#BE123C] disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-lg shadow-[#E11D48]/30 transition-all hover:-translate-y-0.5"
           >
             <span>Empezar quiz</span>
             <ArrowRight className="w-4 h-4" />
@@ -677,17 +696,17 @@ export const PlayView: React.FC<PlayViewProps> = ({
 
     return (
       <div className="space-y-5">
-        <section className="atelier-card rounded-2xl p-6 sm:p-8 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg font-mono text-xs font-bold bg-[#141923] dark:bg-[#D93829] text-[#FFFDF8] mb-3">
-            AÑO {year} · {MODE_CARDS.find((m) => m.id === mode)?.title.toUpperCase()}
+        <section className="atelier-card rounded-2xl p-6 sm:p-10 text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg font-mono text-xs font-bold bg-slate-950 dark:bg-[#E11D48] text-white mb-4">
+            {year} · {MODE_CARDS.find((m) => m.id === mode)?.title.toUpperCase()}
           </div>
-          <div className="font-display text-5xl sm:text-6xl font-bold text-[#141923] dark:text-white tracking-tight">
+          <div className="font-display text-5xl sm:text-6xl font-bold text-slate-950 dark:text-white tracking-tight">
             {pct}%
           </div>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">
-            Has acertado <strong className="text-[#141923] dark:text-white">{correctCount}</strong> de{' '}
-            <strong className="text-[#141923] dark:text-white">{logs.length}</strong> · Mejor racha:{' '}
-            <strong className="text-[#C88212] dark:text-amber-400">{bestRunStreak}</strong>
+            Has acertado <strong className="text-slate-950 dark:text-white">{correctCount}</strong> de{' '}
+            <strong className="text-slate-950 dark:text-white">{logs.length}</strong> · Mejor racha:{' '}
+            <strong className="text-amber-600 dark:text-amber-400">{bestRunStreak}</strong>
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -695,7 +714,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
               <button
                 type="button"
                 onClick={() => startQuiz(missedItems)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-[#D93829] hover:bg-[#B91C1C] text-white border-[1.5px] border-[#141923] shadow-stamp-sm dark:shadow-none transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-[#E11D48] hover:bg-[#BE123C] text-white shadow-md shadow-[#E11D48]/25 transition-colors"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Repasar {missedItems.length} {missedItems.length === 1 ? 'fallo' : 'fallos'}</span>
@@ -704,7 +723,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
             <button
               type="button"
               onClick={() => startQuiz()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-[#141923] dark:bg-[#F3EFE6] text-[#FFFDF8] dark:text-[#141923] transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-slate-950 dark:bg-white text-white dark:text-slate-950 transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               <span>Jugar otra ronda</span>
@@ -712,37 +731,37 @@ export const PlayView: React.FC<PlayViewProps> = ({
             <button
               type="button"
               onClick={() => setPhase('setup')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm border-[1.5px] border-[#141923]/20 dark:border-slate-700 text-[#141923] dark:text-slate-200 hover:bg-[#F3EFE6] dark:hover:bg-slate-800 transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm border border-slate-900/15 dark:border-white/15 text-slate-800 dark:text-slate-200 hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.06] transition-colors"
             >
               <span>Cambiar filtros</span>
             </button>
           </div>
         </section>
 
-        <section className="atelier-card rounded-2xl p-4 sm:p-5">
-          <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 mb-3">
-            Resumen de especímenes (pulsa cualquiera para ver su historia)
+        <section className="atelier-card rounded-2xl p-5 sm:p-6">
+          <h3 className="font-display text-lg font-bold text-slate-950 dark:text-white mb-4">
+            Resumen de la partida
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {logs.map((entry, idx) => (
               <button
                 key={`${entry.item.entity.id}-${idx}`}
                 type="button"
                 onClick={() => onInspectEntity(entry.item.entity.id)}
-                className={`flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all hover:scale-[1.01] ${
+                className={`flex items-center gap-3 p-3 rounded-xl border text-left transition-all hover:-translate-y-0.5 ${
                   entry.correct
-                    ? 'border-emerald-300/80 dark:border-emerald-500/25 bg-emerald-50/60 dark:bg-emerald-500/5'
-                    : 'border-rose-300/80 dark:border-rose-500/30 bg-rose-50/70 dark:bg-rose-500/10'
+                    ? 'border-emerald-500/30 bg-emerald-500/[0.06]'
+                    : 'border-rose-500/30 bg-rose-500/[0.07]'
                 }`}
               >
                 <div className="w-16 shrink-0 flex items-center justify-center">
                   <FlagFrame svg={entry.item.activeFlag.svg} alt={entry.item.displayName} size="xs" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-bold text-[#141923] dark:text-white truncate">
+                  <div className="text-xs font-bold text-slate-950 dark:text-white truncate">
                     {entry.item.displayName}
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                  <div className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
                     {entry.correct ? entry.item.activeFlag.title : `Respondiste: ${entry.userAnswer}`}
                   </div>
                 </div>
@@ -760,7 +779,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
   }
 
   // =========================================================================
-  // PLAYING ARENA
+  // PLAYING ARENA (6 OPTIONS FOR CLÁSICO & TRAMPA!)
   // =========================================================================
   if (!currentItem) return null;
 
@@ -776,20 +795,20 @@ export const PlayView: React.FC<PlayViewProps> = ({
         <button
           type="button"
           onClick={() => setPhase('setup')}
-          className="font-mono text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-[#D93829] dark:hover:text-[#F04E3E]"
+          className="text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-[#E11D48] dark:hover:text-[#FB7185] transition-colors"
         >
-          ← SALIR DEL QUIZ
+          ← Salir del quiz
         </button>
 
         <div className="flex items-center gap-2.5 font-mono text-xs font-bold">
-          <span className="px-2.5 py-1 rounded-lg bg-[#141923] dark:bg-slate-800 text-[#FFFDF8]">
+          <span className="px-2.5 py-1 rounded-lg bg-slate-950 dark:bg-white/10 text-white">
             {year}
           </span>
           <span className="text-slate-700 dark:text-slate-300">
             {String(index + 1).padStart(2, '0')} / {String(queue.length).padStart(2, '0')}
           </span>
           {streak > 0 && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-500/15 text-[#B45309] dark:text-amber-400">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-400">
               <Flame className="w-3.5 h-3.5" />
               {streak}
             </span>
@@ -798,37 +817,36 @@ export const PlayView: React.FC<PlayViewProps> = ({
       </div>
 
       {/* Progress Bar */}
-      <div className="h-2 rounded-full bg-[#E2DDD0] dark:bg-slate-800 overflow-hidden border border-[#141923]/10">
+      <div className="h-2 rounded-full bg-slate-900/10 dark:bg-white/10 overflow-hidden">
         <div
-          className="h-full bg-[#D93829] dark:bg-[#F04E3E] transition-all duration-300"
+          className="h-full bg-gradient-to-r from-[#E11D48] to-[#2563EB] transition-all duration-300"
           style={{ width: `${progressPct}%` }}
         />
       </div>
 
-      {/* Main Specimen Stage */}
+      {/* Main Gallery Stage */}
       <div className="atelier-card rounded-2xl overflow-hidden">
         {mode === 'reverse' ? (
-          <div className="p-6 sm:p-8 text-center border-b border-[#141923]/10 dark:border-slate-800">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#D93829] dark:text-[#F04E3E]">
+          <div className="p-6 sm:p-9 text-center border-b border-slate-900/8 dark:border-white/8">
+            <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#E11D48] dark:text-[#FB7185]">
               ¿Cuál es la bandera de… ({year})?
             </span>
-            <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#141923] dark:text-white mt-2">
+            <h2 className="font-display text-2xl sm:text-4xl font-bold text-slate-950 dark:text-white mt-2">
               {currentItem.displayName}
             </h2>
             {currentItem.entity.capitalEs && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
                 {CONTINENT_LABELS[currentItem.entity.continent]} · Capital: {currentItem.entity.capitalEs}
               </p>
             )}
           </div>
         ) : (
-          <div className="relative flag-canvas-surface px-6 py-9 sm:py-11 flex flex-col items-center justify-center border-b border-[#141923]/10 dark:border-slate-800">
-            {/* Editorial Specimen Registration Marks */}
-            <span className="absolute top-3 left-3.5 font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500/80 dark:text-slate-500">
-              SPECIMEN #{String(index + 1).padStart(2, '0')}
+          <div className="relative flag-canvas-surface px-6 py-9 sm:py-11 flex flex-col items-center justify-center border-b border-slate-900/8 dark:border-white/8">
+            <span className="absolute top-3.5 left-4 font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500/80 dark:text-slate-500">
+              #{String(index + 1).padStart(2, '0')}
             </span>
-            <span className="absolute top-3 right-3.5 font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500/80 dark:text-slate-500">
-              RATIO {currentItem.activeFlag.ratio || currentItem.entity.ratio}
+            <span className="absolute top-3.5 right-4 font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500/80 dark:text-slate-500">
+              {currentItem.activeFlag.ratio || currentItem.entity.ratio}
             </span>
             <FlagFrame
               svg={currentItem.activeFlag.svg}
@@ -840,23 +858,24 @@ export const PlayView: React.FC<PlayViewProps> = ({
         )}
 
         <div className="p-5 sm:p-6">
+          {/* 6 Options Grid for Clásico & Modo Trampa */}
           {(mode === 'multiple' || mode === 'trap') && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
               {options.map((opt, i) => {
                 const isTarget = opt.entity.id === currentItem.entity.id;
                 const isSelected = selectedId === opt.entity.id;
                 let style =
-                  'border-[#141923]/15 dark:border-slate-800 bg-[#F3EFE6]/65 dark:bg-slate-900/50 hover:border-[#141923] dark:hover:border-[#F04E3E] text-[#141923] dark:text-white';
+                  'border-slate-900/12 dark:border-white/10 bg-slate-900/[0.025] dark:bg-white/[0.035] hover:border-slate-900/40 dark:hover:border-white/35 hover:bg-slate-900/[0.045] dark:hover:bg-white/[0.06] text-slate-950 dark:text-white';
                 if (answered) {
                   if (isTarget) {
                     style =
-                      'border-[#15803D] bg-emerald-50 dark:bg-emerald-500/15 text-emerald-950 dark:text-emerald-200 shadow-stamp-sm dark:shadow-none';
+                      'border-emerald-600 dark:border-emerald-400 bg-emerald-500/12 text-emerald-950 dark:text-emerald-200 ring-1 ring-emerald-500/30';
                   } else if (isSelected) {
                     style =
-                      'border-[#D93829] bg-rose-50 dark:bg-rose-500/15 text-rose-950 dark:text-rose-200';
+                      'border-rose-600 dark:border-rose-400 bg-rose-500/12 text-rose-950 dark:text-rose-200';
                   } else {
                     style =
-                      'border-slate-200/60 dark:border-slate-800/60 opacity-45 text-slate-500 dark:text-slate-400';
+                      'border-slate-900/5 dark:border-white/5 opacity-40 text-slate-500 dark:text-slate-400';
                   }
                 }
                 return (
@@ -865,9 +884,9 @@ export const PlayView: React.FC<PlayViewProps> = ({
                     type="button"
                     disabled={answered}
                     onClick={() => handleOptionSelect(opt)}
-                    className={`flex items-center gap-3 p-3.5 rounded-xl border-[1.5px] font-bold text-sm text-left transition-all ${style}`}
+                    className={`flex items-center gap-3 p-3.5 rounded-xl border font-bold text-sm text-left transition-all ${style}`}
                   >
-                    <span className="w-6 h-6 rounded-md bg-[#FFFDF8] dark:bg-slate-800 border border-[#141923]/15 dark:border-slate-700 font-mono text-xs flex items-center justify-center shrink-0 text-slate-600 dark:text-slate-400">
+                    <span className="w-6 h-6 rounded-lg bg-white dark:bg-slate-900/80 border border-slate-900/12 dark:border-white/12 font-mono text-xs flex items-center justify-center shrink-0 text-slate-500 dark:text-slate-400">
                       {i + 1}
                     </span>
                     <span className="flex-1 leading-snug">{opt.displayName}</span>
@@ -883,20 +902,21 @@ export const PlayView: React.FC<PlayViewProps> = ({
             </div>
           )}
 
+          {/* 4 Flags Grid for Modo Inverso */}
           {mode === 'reverse' && (
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               {options.map((opt, i) => {
                 const isTarget = opt.entity.id === currentItem.entity.id;
                 const isSelected = selectedId === opt.entity.id;
                 let style =
-                  'border-[#141923]/15 dark:border-slate-800 bg-[#F3EFE6]/65 dark:bg-slate-900/50 hover:border-[#141923] dark:hover:border-[#F04E3E]';
+                  'border-slate-900/12 dark:border-white/10 bg-slate-900/[0.025] dark:bg-white/[0.03] hover:border-slate-900/40 dark:hover:border-white/35';
                 if (answered) {
                   if (isTarget) {
-                    style = 'border-[#15803D] bg-emerald-50/80 dark:bg-emerald-500/15 shadow-stamp-sm dark:shadow-none';
+                    style = 'border-emerald-600 dark:border-emerald-400 bg-emerald-500/12 ring-1 ring-emerald-500/30';
                   } else if (isSelected) {
-                    style = 'border-[#D93829] bg-rose-50/80 dark:bg-rose-500/15';
+                    style = 'border-rose-600 dark:border-rose-400 bg-rose-500/12';
                   } else {
-                    style = 'border-slate-200/50 dark:border-slate-800/50 opacity-40';
+                    style = 'border-slate-900/5 dark:border-white/5 opacity-35';
                   }
                 }
                 return (
@@ -905,14 +925,14 @@ export const PlayView: React.FC<PlayViewProps> = ({
                     type="button"
                     disabled={answered}
                     onClick={() => handleOptionSelect(opt)}
-                    className={`relative p-4 rounded-xl border-[1.5px] flex flex-col items-center justify-center gap-2 transition-all ${style}`}
+                    className={`relative p-4 rounded-xl border flex flex-col items-center justify-center gap-2 transition-all ${style}`}
                   >
-                    <span className="absolute top-2 left-2 w-5 h-5 rounded bg-[#FFFDF8] dark:bg-slate-800 border border-[#141923]/15 dark:border-slate-700 font-mono text-[10px] font-bold flex items-center justify-center text-slate-600">
+                    <span className="absolute top-2 left-2 w-5 h-5 rounded-md bg-white/90 dark:bg-slate-900 border border-slate-900/12 dark:border-white/12 font-mono text-[10px] font-bold flex items-center justify-center text-slate-600 dark:text-slate-400">
                       {i + 1}
                     </span>
                     <FlagFrame svg={opt.activeFlag.svg} alt={`Opción ${i + 1}`} size="sm" eager />
                     {answered && (
-                      <span className="text-xs font-bold text-[#141923] dark:text-slate-200 text-center">
+                      <span className="text-xs font-bold text-slate-900 dark:text-slate-200 text-center">
                         {opt.displayName}
                       </span>
                     )}
@@ -922,6 +942,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
             </div>
           )}
 
+          {/* Typing Mode + Progressive Hints */}
           {mode === 'typing' && (
             <div className="space-y-3">
               <form onSubmit={handleTypingSubmit} className="relative flex gap-2">
@@ -931,15 +952,15 @@ export const PlayView: React.FC<PlayViewProps> = ({
                   disabled={answered}
                   value={typingValue}
                   onChange={(e) => setTypingValue(e.target.value)}
-                  placeholder="Escribe el nombre del país (en español o inglés)…"
+                  placeholder="Escribe el nombre del estado (en español o inglés)…"
                   autoComplete="off"
-                  className="flex-1 px-4 py-3 rounded-xl border-[1.5px] border-[#141923]/20 dark:border-slate-700 bg-[#FFFDF8] dark:bg-slate-900 text-sm sm:text-base font-semibold text-[#141923] dark:text-white focus:outline-none focus:border-[#D93829] disabled:opacity-60"
+                  className="flex-1 px-4 py-3 rounded-xl border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/60 text-sm sm:text-base font-semibold text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#E11D48]/40 focus:border-[#E11D48] disabled:opacity-60"
                 />
                 {!answered && (
                   <button
                     type="submit"
                     disabled={!typingValue.trim()}
-                    className="px-5 py-3 rounded-xl font-display font-bold text-sm bg-[#D93829] hover:bg-[#B91C1C] disabled:opacity-40 text-white transition-colors"
+                    className="px-5 py-3 rounded-xl font-display font-bold text-sm bg-[#E11D48] hover:bg-[#BE123C] disabled:opacity-40 text-white transition-colors"
                   >
                     Comprobar
                   </button>
@@ -956,7 +977,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
                         setTypingValue(s.displayName);
                         inputRef.current?.focus();
                       }}
-                      className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#EBE6DA] dark:bg-slate-800 text-[#141923] dark:text-slate-200 hover:bg-[#D93829] hover:text-white transition-colors"
+                      className="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900/[0.06] dark:bg-white/10 text-slate-800 dark:text-slate-200 hover:bg-[#E11D48] hover:text-white transition-colors"
                     >
                       {s.displayName}
                     </button>
@@ -970,7 +991,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
                     type="button"
                     disabled={hintLevel >= 3}
                     onClick={() => setHintLevel((h) => Math.min(3, h + 1))}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-amber-400/80 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 text-amber-900 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/20 disabled:opacity-40 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 disabled:opacity-40 transition-colors"
                   >
                     <HelpCircle className="w-3.5 h-3.5" />
                     <span>
@@ -986,7 +1007,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
                   <button
                     type="button"
                     onClick={handleGiveUp}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-[#D93829]"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-[#E11D48]"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>Ver respuesta</span>
@@ -995,7 +1016,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
               )}
 
               {hintLevel > 0 && !answered && (
-                <div className="rounded-xl bg-amber-50/90 dark:bg-amber-500/10 border border-amber-300/80 dark:border-amber-500/25 p-3 space-y-1 text-xs text-amber-950 dark:text-amber-200">
+                <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 p-3.5 space-y-1 text-xs text-amber-950 dark:text-amber-200">
                   <div>
                     <strong>Pista 1:</strong> {CONTINENT_LABELS[currentItem.entity.continent]}
                     {activeOrgNames.length > 0 ? ` · Organizaciones: ${activeOrgNames.join(', ')}` : ''}
@@ -1018,21 +1039,21 @@ export const PlayView: React.FC<PlayViewProps> = ({
 
           {answered && (
             <div
-              className={`mt-5 rounded-xl p-4 border-[1.5px] flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+              className={`mt-5 rounded-xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                 wasCorrect
-                  ? 'border-[#15803D]/50 bg-emerald-50/90 dark:bg-emerald-500/10'
-                  : 'border-[#D93829]/50 bg-rose-50/90 dark:bg-rose-500/10'
+                  ? 'border-emerald-500/40 bg-emerald-500/10'
+                  : 'border-rose-500/40 bg-rose-500/10'
               }`}
             >
               <div className="space-y-0.5">
-                <div className="flex items-center gap-2 font-display font-bold text-sm sm:text-base text-[#141923] dark:text-white flex-wrap">
+                <div className="flex items-center gap-2 font-display font-bold text-base text-slate-950 dark:text-white flex-wrap">
                   {wasCorrect ? (
-                    <CheckCircle2 className="w-5 h-5 text-[#15803D] dark:text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   ) : (
-                    <XCircle className="w-5 h-5 text-[#D93829] dark:text-rose-400 shrink-0" />
+                    <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
                   )}
                   <span>{currentItem.displayName}</span>
-                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#FFFDF8] dark:bg-slate-900/60 border border-[#141923]/10 text-slate-700 dark:text-slate-300">
+                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300">
                     {currentItem.activeFlag.from}–{currentItem.activeFlag.to ?? 'hoy'}
                   </span>
                 </div>
@@ -1048,7 +1069,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onInspectEntity(currentItem.entity.id)}
-                    className="px-3 py-2 rounded-xl text-xs font-bold border-[1.5px] border-[#141923]/20 dark:border-slate-700 bg-[#FFFDF8] dark:bg-slate-900 text-[#141923] dark:text-slate-200 hover:border-[#D93829]"
+                    className="px-3 py-2 rounded-xl text-xs font-bold border border-slate-900/15 dark:border-white/15 bg-white/80 dark:bg-slate-900/80 text-slate-900 dark:text-slate-200 hover:border-[#E11D48]"
                   >
                     Historia ({currentItem.entity.flags.length})
                   </button>
@@ -1056,7 +1077,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-display font-bold text-sm bg-[#141923] dark:bg-[#D93829] hover:bg-slate-800 dark:hover:bg-[#B91C1C] text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-display font-bold text-sm bg-slate-950 dark:bg-[#E11D48] hover:bg-slate-800 dark:hover:bg-[#BE123C] text-white transition-colors"
                 >
                   <span>{index + 1 >= queue.length ? 'Ver resultado' : 'Siguiente'}</span>
                   <ArrowRight className="w-4 h-4" />

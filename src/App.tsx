@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ExternalLink, Flag, Globe2, History, Scale } from 'lucide-react';
 import rawDataset from './data/dataset.json';
 import type { ContinentId, Dataset, PlayerStats, SovereigntyScope } from './types';
 import {
@@ -45,27 +46,20 @@ export default function App() {
     [year],
   );
 
-  // Changing continent handles padlock rules cleanly:
-  // - Selecting any specific continent clears active organization (orgs only apply to "Todo el mundo")
-  // - Selecting Antarctica auto-uses 'all' territories (Antarctica has 0 UN states, 5 ISO territories)
+  // Organizations lock automatically whenever a specific continent other than "Todo el mundo" is selected
   const handleChangeContinent = useCallback((nextContinent: ContinentId) => {
     setContinent(nextContinent);
     if (nextContinent !== 'all') {
       setOrganizationId(null);
     }
-    if (nextContinent === 'antarctica') {
-      setScope('all');
-    }
   }, []);
 
-  // If the selected organization does not exist in the new timeline year, clear it smoothly
   useEffect(() => {
     if (organizationId && !activeOrgs.some((o) => o.id === organizationId)) {
       setOrganizationId(null);
     }
   }, [activeOrgs, organizationId]);
 
-  const effectiveScope: SovereigntyScope = continent === 'antarctica' ? 'all' : scope;
   const effectiveOrgId: string | null = continent === 'all' ? organizationId : null;
 
   const pool = useMemo(
@@ -73,9 +67,15 @@ export default function App() {
       getResolvedEntitiesForYear(dataset, year, {
         continent,
         organizationId: effectiveOrgId,
-        scope: effectiveScope,
+        scope,
       }),
-    [year, continent, effectiveOrgId, effectiveScope],
+    [year, continent, effectiveOrgId, scope],
+  );
+
+  // Full same-year pool used only as fallback distractors when a tiny region (e.g. Antarctica ONU) has < 6 flags
+  const yearAllPool = useMemo(
+    () => getResolvedEntitiesForYear(dataset, year, { continent: 'all', scope: 'all' }),
+    [year],
   );
 
   const historicalUnlockLabel = useMemo(() => {
@@ -118,7 +118,7 @@ export default function App() {
         stats={stats}
       />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
         {showTimelineBar && (
           <TimelineBar
             year={year}
@@ -126,7 +126,6 @@ export default function App() {
             maxYear={dataset.maxYear}
             onChangeYear={setYear}
             entityCount={pool.length}
-            activeOrgCount={activeOrgs.length}
             historicalUnlockLabel={historicalUnlockLabel}
           />
         )}
@@ -136,10 +135,11 @@ export default function App() {
             dataset={dataset}
             year={year}
             pool={pool}
+            yearAllPool={yearAllPool}
             activeOrgs={activeOrgs}
             continent={continent}
             onChangeContinent={handleChangeContinent}
-            scope={effectiveScope}
+            scope={scope}
             onChangeScope={setScope}
             organizationId={effectiveOrgId}
             onChangeOrganization={(orgId) => {
@@ -171,7 +171,7 @@ export default function App() {
             activeOrgs={activeOrgs}
             continent={continent}
             onChangeContinent={handleChangeContinent}
-            scope={effectiveScope}
+            scope={scope}
             onChangeScope={setScope}
             organizationId={effectiveOrgId}
             onChangeOrganization={(orgId) => {
@@ -185,22 +185,153 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t-[1.5px] border-[#141923]/12 dark:border-slate-800/80 py-5 px-4 bg-[#FFFDF8]/70 dark:bg-[#090D16]/70 text-xs text-slate-600 dark:text-slate-400">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span className="font-mono">
-            <strong className="font-display text-[#141923] dark:text-white tracking-tight">FLAGS.flags</strong> · SVGs en proporción oficial · {dataset.minYear}—{dataset.maxYear}
-          </span>
-          <span>
-            Fuentes: Wikimedia Commons, Wikidata &amp; country-flags ·{' '}
-            <a
-              href="https://github.com/arixlariel/flags-flags"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#D93829] dark:text-[#F04E3E] hover:underline font-bold"
-            >
-              GitHub ↗
-            </a>
-          </span>
+      {/* Rich Editorial Footer */}
+      <footer className="mt-10 border-t border-slate-900/10 dark:border-white/10 bg-white/75 dark:bg-[#0B0F1A]/85 backdrop-blur-md">
+        <div className="heraldic-ribbon w-full opacity-75" aria-hidden="true" />
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+            {/* Brand & Stats */}
+            <div className="md:col-span-5 space-y-3">
+              <div className="flex items-center gap-2.5">
+                <span className="w-8 h-8 rounded-lg bg-slate-950 dark:bg-slate-800 ring-1 ring-slate-900/15 dark:ring-white/15 flex items-center justify-center">
+                  <Flag className="w-4 h-4 text-[#FB7185]" />
+                </span>
+                <span className="font-display font-bold text-lg tracking-tight text-slate-950 dark:text-white">
+                  flags<span className="text-[#E11D48]">.</span>
+                  <span className="text-[#2563EB] dark:text-[#60A5FA]">flags</span>
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-sm">
+                Plataforma interactiva de vexilología e historia contemporánea con banderas
+                vectoriales SVG en proporción oficial, cronología {dataset.minYear}–{dataset.maxYear} y
+                organizaciones dinámicas.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1 font-mono text-[11px] font-semibold">
+                <span className="px-2.5 py-1 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">
+                  {dataset.entities.length} entidades
+                </span>
+                <span className="px-2.5 py-1 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">
+                  379 SVG reales
+                </span>
+                <span className="px-2.5 py-1 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">
+                  {dataset.organizations.length} organizaciones
+                </span>
+              </div>
+            </div>
+
+            {/* Quick Navigation */}
+            <div className="md:col-span-3 space-y-2.5">
+              <h3 className="font-display text-sm font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
+                <Globe2 className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
+                <span>Explorar</span>
+              </h3>
+              <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('play');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="hover:text-[#E11D48] dark:hover:text-[#FB7185] transition-colors"
+                  >
+                    Jugar Quiz (Clásico, Trampa, Inverso, Escribir)
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('chrono');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="hover:text-[#E11D48] dark:hover:text-[#FB7185] transition-colors"
+                  >
+                    ChronoFlag · Adivina la época
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('museum');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="hover:text-[#E11D48] dark:hover:text-[#FB7185] transition-colors"
+                  >
+                    Museo &amp; Archivo Histórico
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setScope('un');
+                      setContinent('all');
+                      setOrganizationId(null);
+                      setYear(dataset.maxYear);
+                      setActiveTab('museum');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="hover:text-[#E11D48] dark:hover:text-[#FB7185] transition-colors"
+                  >
+                    Ver clasificación ONU (199)
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            {/* Methodology & Open Sources */}
+            <div className="md:col-span-4 space-y-2.5">
+              <h3 className="font-display text-sm font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
+                <Scale className="w-4 h-4 text-[#E11D48] dark:text-[#FB7185]" />
+                <span>Criterio jurídico y fuentes</span>
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                El alcance <strong>ONU (199)</strong> agrupa los 193 miembros, 2 Estados
+                observadores (Vaticano y Palestina), 2 Estados en libre asociación (Islas Cook y
+                Niue), la Antártida y la Soberana Orden Militar de Malta. <strong>Completo</strong>{' '}
+                añade Estados de reconocimiento limitado, territorios no soberanos y micronaciones.
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-semibold">
+                <a
+                  href="https://github.com/arixlariel/flags-flags"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-slate-900 dark:text-white hover:text-[#E11D48] dark:hover:text-[#FB7185] transition-colors"
+                >
+                  <span>GitHub</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+                <a
+                  href="https://commons.wikimedia.org/wiki/Commons:Flags"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white transition-colors"
+                >
+                  <span>Wikimedia Commons</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+                <a
+                  href="https://www.wikidata.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white transition-colors"
+                >
+                  <span>Wikidata</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 pt-5 border-t border-slate-900/8 dark:border-white/8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span className="inline-flex items-center gap-1.5">
+              <History className="w-3.5 h-3.5" />
+              <span>Actualizado a {dataset.maxYear} · Banderas en formato SVG sin compresión</span>
+            </span>
+            <span className="font-mono">flags.flags · Open Source</span>
+          </div>
         </div>
       </footer>
     </div>
