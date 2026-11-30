@@ -7,21 +7,23 @@ interface FlagFrameProps {
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
   eager?: boolean;
+  priority?: 'high' | 'auto' | 'low';
+  onLoad?: () => void;
   /** Subtle non-rectangular detection (e.g. Nepal) skips hard rectangular border */
   nonRectangular?: boolean;
 }
 
 const HEIGHT_CLASSES: Record<NonNullable<FlagFrameProps['size']>, string> = {
-  xs: 'h-9',
-  sm: 'h-16 sm:h-20',
-  md: 'h-24 sm:h-28',
-  lg: 'h-40 sm:h-52 md:h-56',
-  xl: 'h-44 sm:h-56 md:h-64',
+  xs: 'h-11 sm:h-12',
+  sm: 'h-20 sm:h-24 md:h-28',
+  md: 'h-28 sm:h-36',
+  lg: 'h-52 sm:h-64 md:h-72',
+  xl: 'h-60 sm:h-72 md:h-80 lg:h-[23rem]',
 };
 
 /**
  * Renders an official SVG flag preserving its TRUE vexillological aspect ratio
- * with a crisp hairline frame so white edges never blend into light/dark backgrounds.
+ * directly on the canvas with a crisp hairline edge so white stripes never blend in.
  */
 export const FlagFrame: React.FC<FlagFrameProps> = ({
   svg,
@@ -29,6 +31,8 @@ export const FlagFrame: React.FC<FlagFrameProps> = ({
   size = 'lg',
   className = '',
   eager = false,
+  priority,
+  onLoad,
   nonRectangular = false,
 }) => {
   const isNepal = nonRectangular || svg === 'iso/np.svg';
@@ -41,12 +45,14 @@ export const FlagFrame: React.FC<FlagFrameProps> = ({
         src={flagUrl(svg)}
         alt={alt}
         loading={eager ? 'eager' : 'lazy'}
-        decoding="async"
+        decoding={eager ? 'sync' : 'async'}
+        fetchPriority={priority}
+        onLoad={onLoad}
         draggable={false}
         className={`${HEIGHT_CLASSES[size]} w-auto max-w-full object-contain select-none transition-transform duration-300 ${
           isNepal
-            ? 'drop-shadow-[0_6px_14px_rgba(15,23,42,0.22)]'
-            : 'rounded-[6px] ring-1 ring-slate-900/12 dark:ring-white/15 shadow-flag dark:shadow-flag-dark bg-white/40 dark:bg-slate-900/40'
+            ? 'drop-shadow-[0_8px_18px_rgba(15,23,42,0.25)]'
+            : 'rounded-[6px] ring-1 ring-slate-900/12 dark:ring-white/15 shadow-flag dark:shadow-flag-dark'
         }`}
       />
     </div>

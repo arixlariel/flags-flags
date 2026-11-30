@@ -118,7 +118,7 @@ export default function App() {
         stats={stats}
       />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+      <main className="flex-1 max-w-[1480px] w-full mx-auto px-5 sm:px-8 lg:px-10 py-7 sm:py-10 space-y-6">
         {showTimelineBar && (
           <TimelineBar
             year={year}
@@ -186,46 +186,46 @@ export default function App() {
       </main>
 
       {/* Rich Editorial Footer */}
-      <footer className="mt-10 border-t border-slate-900/10 dark:border-white/10 bg-white/75 dark:bg-[#0B0F1A]/85 backdrop-blur-md">
+      <footer className="mt-14 border-t border-slate-900/10 dark:border-white/10 bg-white/75 dark:bg-[#0B0F1A]/85 backdrop-blur-md">
         <div className="heraldic-ribbon w-full opacity-75" aria-hidden="true" />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+        <div className="max-w-[1480px] mx-auto px-5 sm:px-8 lg:px-10 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
             {/* Brand & Stats */}
-            <div className="md:col-span-5 space-y-3">
-              <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-lg bg-slate-950 dark:bg-slate-800 ring-1 ring-slate-900/15 dark:ring-white/15 flex items-center justify-center">
-                  <Flag className="w-4 h-4 text-[#FB7185]" />
+            <div className="md:col-span-5 space-y-3.5">
+              <div className="flex items-center gap-3">
+                <span className="w-10 h-10 rounded-xl bg-slate-950 dark:bg-slate-800 ring-1 ring-slate-900/15 dark:ring-white/15 flex items-center justify-center">
+                  <Flag className="w-5 h-5 text-[#FB7185]" />
                 </span>
-                <span className="font-display font-bold text-lg tracking-tight text-slate-950 dark:text-white">
+                <span className="font-display font-bold text-xl sm:text-2xl tracking-tight text-slate-950 dark:text-white">
                   flags<span className="text-[#E11D48]">.</span>
                   <span className="text-[#2563EB] dark:text-[#60A5FA]">flags</span>
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-sm">
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-md">
                 Plataforma interactiva de vexilología e historia contemporánea con banderas
                 vectoriales SVG en proporción oficial, cronología {dataset.minYear}–{dataset.maxYear} y
                 organizaciones dinámicas.
               </p>
-              <div className="flex flex-wrap gap-2 pt-1 font-mono text-[11px] font-semibold">
-                <span className="px-2.5 py-1 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">
+              <div className="flex flex-wrap gap-2.5 pt-1 font-mono text-xs font-semibold">
+                <span className="px-3 py-1.5 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">
                   {dataset.entities.length} entidades
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">
+                <span className="px-3 py-1.5 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">
                   379 SVG reales
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">
+                <span className="px-3 py-1.5 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">
                   {dataset.organizations.length} organizaciones
                 </span>
               </div>
             </div>
 
             {/* Quick Navigation */}
-            <div className="md:col-span-3 space-y-2.5">
-              <h3 className="font-display text-sm font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
-                <Globe2 className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
+            <div className="md:col-span-3 space-y-3">
+              <h3 className="font-display text-base sm:text-lg font-bold text-slate-950 dark:text-white flex items-center gap-2">
+                <Globe2 className="w-4 h-4 sm:w-5 sm:h-5 text-[#2563EB] dark:text-[#60A5FA]" />
                 <span>Explorar</span>
               </h3>
-              <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              <ul className="space-y-2.5 text-sm sm:text-base text-slate-600 dark:text-slate-400">
                 <li>
                   <button
                     type="button"
@@ -282,18 +282,18 @@ export default function App() {
             </div>
 
             {/* Methodology & Open Sources */}
-            <div className="md:col-span-4 space-y-2.5">
-              <h3 className="font-display text-sm font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
-                <Scale className="w-4 h-4 text-[#E11D48] dark:text-[#FB7185]" />
+            <div className="md:col-span-4 space-y-3">
+              <h3 className="font-display text-base sm:text-lg font-bold text-slate-950 dark:text-white flex items-center gap-2">
+                <Scale className="w-4 h-4 sm:w-5 sm:h-5 text-[#E11D48] dark:text-[#FB7185]" />
                 <span>Criterio jurídico y fuentes</span>
               </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 El alcance <strong>ONU (199)</strong> agrupa los 193 miembros, 2 Estados
                 observadores (Vaticano y Palestina), 2 Estados en libre asociación (Islas Cook y
                 Niue), la Antártida y la Soberana Orden Militar de Malta. <strong>Completo</strong>{' '}
                 añade Estados de reconocimiento limitado, territorios no soberanos y micronaciones.
               </p>
-              <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-semibold">
+              <div className="flex flex-wrap items-center gap-4 pt-1 text-sm font-semibold">
                 <a
                   href="https://github.com/arixlariel/flags-flags"
                   target="_blank"
@@ -301,7 +301,7 @@ export default function App() {
                   className="inline-flex items-center gap-1 text-slate-900 dark:text-white hover:text-[#E11D48] dark:hover:text-[#FB7185] transition-colors"
                 >
                   <span>GitHub</span>
-                  <ExternalLink className="w-3 h-3" />
+                  <ExternalLink className="w-3.5 h-3.5" />
                 </a>
                 <a
                   href="https://commons.wikimedia.org/wiki/Commons:Flags"
@@ -310,7 +310,7 @@ export default function App() {
                   className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white transition-colors"
                 >
                   <span>Wikimedia Commons</span>
-                  <ExternalLink className="w-3 h-3" />
+                  <ExternalLink className="w-3.5 h-3.5" />
                 </a>
                 <a
                   href="https://www.wikidata.org/"
@@ -319,15 +319,15 @@ export default function App() {
                   className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white transition-colors"
                 >
                   <span>Wikidata</span>
-                  <ExternalLink className="w-3 h-3" />
+                  <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
             </div>
           </div>
 
-          <div className="mt-8 pt-5 border-t border-slate-900/8 dark:border-white/8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="mt-10 pt-6 border-t border-slate-900/8 dark:border-white/8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             <span className="inline-flex items-center gap-1.5">
-              <History className="w-3.5 h-3.5" />
+              <History className="w-4 h-4" />
               <span>Actualizado a {dataset.maxYear} · Banderas en formato SVG sin compresión</span>
             </span>
             <span className="font-mono">flags.flags · Open Source</span>
