@@ -234,7 +234,7 @@ export default function App() {
                     }}
                     className="hover:text-[#E11D48] dark:hover:text-[#FB7185] transition-colors"
                   >
-                    Jugar Quiz (Clásico, Inverso, Escribir)
+                    Jugar Quiz (Clásico, Inverso, Competitivo)
                   </button>
                 </li>
                 <li>

@@ -12,7 +12,7 @@ Aplicación web interactiva de vexilología e historia alojada en **GitHub Pages
 - **3 modalidades de Quiz** con duración **Blitz (`15`)**, **Estándar (`40`)** y **Completo (`Todas`)**:
   - **Clásico**: adivina el estado que representa una bandera entre **6 opciones** seleccionadas mediante un motor perceptual SVG (comparación directa, espejo horizontal/vertical, rotación, transposición, cantón e histograma cromático de la bandera exacta de ese año) + grafo de banderas gemelas y trampas de nombre (atajos `1–6` y `Enter`).
   - **Inverso**: adivina la bandera que representa un estado entre **6 opciones** aplicando exactamente los mismos mecanismos de similitud perceptual y trampas.
-  - **Escribir + Pistas progresivas**: tolerante a tildes, mayúsculas, ES/EN y alias (`EEUU`, `URSS`, `UK`), con 3 pistas escalonadas.
+  - **Competitivo**: escribe el nombre del estado a mano y a ciegas (sin autocompletado) con cronómetro de centésimas (`0.01s`); puntuación continua de hasta `1.000 pts` por pregunta según velocidad, cada pista resta un `25%` (`-25%` / `-50%` / `-75%`) y *Mostrar respuesta* solo se desbloquea tras gastar las 3 pistas (`0 pts`).
 - **Continentes (incluyendo Antártida — 5 territorios ISO) + candado en Organizaciones**: las organizaciones solo se desbloquean cuando está seleccionado *Todo el mundo*, evitando combinaciones sin sentido.
 - **ChronoFlag**: adivina el año exacto en el que estuvo vigente una bandera histórica, en **Mix Mundial** o en **especiales por país** (`48` países con múltiples banderas históricas).
 - **Museo & Atlas Histórico**: galería completa filtrable por búsqueda, continente, organización y año; pulsa cualquier país para explorar toda su evolución cronológica de banderas y lanzar su ChronoFlag dedicado.

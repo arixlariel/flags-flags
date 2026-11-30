@@ -6,7 +6,6 @@ import {
   Flame,
   Globe2,
   HelpCircle,
-  Keyboard,
   Layers,
   ListChecks,
   Lock,
@@ -14,6 +13,8 @@ import {
   RotateCcw,
   Sparkles,
   Target,
+  Timer,
+  Trophy,
   Unlock,
   XCircle,
   Zap,
@@ -30,10 +31,12 @@ import type {
 import {
   CONTINENTS,
   CONTINENT_LABELS,
+  type CompetitiveScoreResult,
   buildLetterMask,
   flagUrl,
   isTypingAnswerCorrect,
   pickQuizOptions,
+  scoreCompetitiveAnswer,
   shuffle,
 } from '../lib/timelineEngine';
 import { FlagFrame } from './FlagFrame';
@@ -62,6 +65,7 @@ interface AnswerLog {
   item: ResolvedEntity;
   correct: boolean;
   userAnswer: string;
+  comp?: CompetitiveScoreResult & { hintsUsed: number; gaveUp: boolean };
 }
 
 const MODE_CARDS: Array<{
@@ -84,9 +88,9 @@ const MODE_CARDS: Array<{
   },
   {
     id: 'typing',
-    title: 'Escribir + Pistas',
-    desc: 'Sin opciones: escribe el nombre en español o inglés y pide pistas',
-    icon: <Keyboard className="w-5 h-5 sm:w-6 sm:h-6" />,
+    title: 'Competitivo',
+    desc: 'Escribe el nombre del estado a ciegas y a contrarreloj; cada pista resta un 25%',
+    icon: <Timer className="w-5 h-5 sm:w-6 sm:h-6" />,
   },
 ];
 
@@ -120,11 +124,17 @@ export const PlayView: React.FC<PlayViewProps> = ({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [typingValue, setTypingValue] = useState('');
   const [hintLevel, setHintLevel] = useState(0);
+  const [wrongAttempt, setWrongAttempt] = useState<string | null>(null);
+  const [liveElapsedMs, setLiveElapsedMs] = useState(0);
+  const [lastCompScore, setLastCompScore] = useState<
+    (CompetitiveScoreResult & { hintsUsed: number; gaveUp: boolean }) | null
+  >(null);
   const [streak, setStreak] = useState(0);
   const [bestRunStreak, setBestRunStreak] = useState(0);
   const [logs, setLogs] = useState<AnswerLog[]>([]);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const questionStartRef = useRef<number | null>(null);
 
   const orgMap = useMemo(() => {
     const m = new Map<string, OrganizationDef>();
@@ -152,6 +162,22 @@ export const PlayView: React.FC<PlayViewProps> = ({
     const timer = window.setTimeout(() => setMainFlagLoaded(true), 75);
     return () => window.clearTimeout(timer);
   }, [phase, mode, index, mainFlagLoaded]);
+
+  // High-precision monotonic stopwatch for Competitivo (starts the exact instant main SVG is painted)
+  useEffect(() => {
+    if (phase !== 'playing' || mode !== 'typing' || answered || !mainFlagLoaded) return;
+    if (questionStartRef.current === null) {
+      questionStartRef.current = performance.now();
+    }
+    const tick = () => {
+      if (questionStartRef.current !== null) {
+        setLiveElapsedMs(Math.max(0, performance.now() - questionStartRef.current));
+      }
+    };
+    tick();
+    const id = window.setInterval(tick, 40);
+    return () => window.clearInterval(id);
+  }, [phase, mode, answered, mainFlagLoaded, index]);
 
   // Right after the main flag paints, pre-fetch & decode all 6 option flags + next 3 main flags
   useEffect(() => {
@@ -181,6 +207,10 @@ export const PlayView: React.FC<PlayViewProps> = ({
       setSelectedId(null);
       setTypingValue('');
       setHintLevel(0);
+      setWrongAttempt(null);
+      setLiveElapsedMs(0);
+      setLastCompScore(null);
+      questionStartRef.current = null;
       setMainFlagLoaded(activeMode === 'reverse');
       if (activeMode !== 'typing') {
         const optCount = 6;
@@ -221,16 +251,25 @@ export const PlayView: React.FC<PlayViewProps> = ({
   );
 
   const commitAnswer = useCallback(
-    (correct: boolean, userAnswer: string, chosenId: string | null = null) => {
+    (
+      correct: boolean,
+      userAnswer: string,
+      chosenId: string | null = null,
+      comp?: CompetitiveScoreResult & { hintsUsed: number; gaveUp: boolean },
+    ) => {
       if (answered || !currentItem) return;
       setAnswered(true);
       setWasCorrect(correct);
       setSelectedId(chosenId);
+      setWrongAttempt(null);
+      if (comp) {
+        setLastCompScore(comp);
+      }
 
       const nextStreak = correct ? streak + 1 : 0;
       setStreak(nextStreak);
       setBestRunStreak((b) => Math.max(b, nextStreak));
-      setLogs((prev) => [...prev, { item: currentItem, correct, userAnswer }]);
+      setLogs((prev) => [...prev, { item: currentItem, correct, userAnswer, comp }]);
       onRecordAnswer(currentItem.entity.id, correct);
     },
     [answered, currentItem, streak, onRecordAnswer],
@@ -248,17 +287,36 @@ export const PlayView: React.FC<PlayViewProps> = ({
   const handleTypingSubmit = useCallback(
     (e?: React.FormEvent) => {
       if (e) e.preventDefault();
-      if (answered || !currentItem || !typingValue.trim()) return;
-      const correct = isTypingAnswerCorrect(typingValue, currentItem);
-      commitAnswer(correct, typingValue.trim());
+      const trimmed = typingValue.trim();
+      if (answered || !currentItem || !trimmed) return;
+      const correct = isTypingAnswerCorrect(trimmed, currentItem, yearAllPool);
+      if (!correct) {
+        // Keep the clock running! Player can retry or spend hints.
+        setWrongAttempt(trimmed);
+        setTimeout(() => inputRef.current?.select(), 10);
+        return;
+      }
+      const finalElapsed =
+        questionStartRef.current !== null
+          ? Math.max(0, performance.now() - questionStartRef.current)
+          : liveElapsedMs;
+      setLiveElapsedMs(finalElapsed);
+      const scored = scoreCompetitiveAnswer(finalElapsed, hintLevel, false);
+      commitAnswer(true, trimmed, null, { ...scored, hintsUsed: hintLevel, gaveUp: false });
     },
-    [answered, currentItem, typingValue, commitAnswer],
+    [answered, currentItem, typingValue, yearAllPool, liveElapsedMs, hintLevel, commitAnswer],
   );
 
   const handleGiveUp = useCallback(() => {
-    if (answered || !currentItem) return;
-    commitAnswer(false, '(Sin respuesta)');
-  }, [answered, currentItem, commitAnswer]);
+    if (answered || !currentItem || hintLevel < 3) return;
+    const finalElapsed =
+      questionStartRef.current !== null
+        ? Math.max(0, performance.now() - questionStartRef.current)
+        : liveElapsedMs;
+    setLiveElapsedMs(finalElapsed);
+    const scored = scoreCompetitiveAnswer(finalElapsed, 3, true);
+    commitAnswer(false, '(Respuesta mostrada)', null, { ...scored, hintsUsed: 3, gaveUp: true });
+  }, [answered, currentItem, hintLevel, liveElapsedMs, commitAnswer]);
 
   const handleNext = useCallback(() => {
     if (!answered) return;
@@ -291,25 +349,6 @@ export const PlayView: React.FC<PlayViewProps> = ({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [phase, answered, mode, options, handleNext, handleOptionSelect]);
-
-  const typingSuggestions = useMemo(() => {
-    if (mode !== 'typing' || answered) return [];
-    const q = typingValue.trim().toLowerCase();
-    if (q.length < 2) return [];
-    const norm = (s: string) =>
-      s
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
-    const nq = norm(q);
-    return pool
-      .filter(
-        (item) =>
-          norm(item.displayName).includes(nq) ||
-          norm(item.entity.nameEn).includes(nq),
-      )
-      .slice(0, 5);
-  }, [mode, answered, typingValue, pool]);
 
   const historicalOrgs = useMemo(
     () => activeOrgs.filter((o) => o.category === 'historical'),
@@ -688,6 +727,15 @@ export const PlayView: React.FC<PlayViewProps> = ({
     const correctCount = logs.filter((l) => l.correct).length;
     const pct = logs.length > 0 ? Math.round((correctCount / logs.length) * 100) : 0;
     const missedItems = logs.filter((l) => !l.correct).map((l) => l.item);
+    const isComp = mode === 'typing';
+    const totalCompPoints = logs.reduce((s, l) => s + (l.comp?.points ?? 0), 0);
+    const maxCompPoints = logs.length * 1000;
+    const totalCompSeconds = logs.reduce((s, l) => s + (l.comp?.elapsedSeconds ?? 0), 0);
+    const avgCorrectSeconds =
+      correctCount > 0
+        ? logs.filter((l) => l.correct).reduce((s, l) => s + (l.comp?.elapsedSeconds ?? 0), 0) /
+          correctCount
+        : 0;
 
     return (
       <div className="space-y-6">
@@ -695,14 +743,41 @@ export const PlayView: React.FC<PlayViewProps> = ({
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-bold bg-slate-950 dark:bg-[#E11D48] text-white mb-4">
             {year} · {MODE_CARDS.find((m) => m.id === mode)?.title.toUpperCase()}
           </div>
-          <div className="font-display text-6xl sm:text-7xl font-bold text-slate-950 dark:text-white tracking-tight">
-            {pct}%
-          </div>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 mt-3">
-            Has acertado <strong className="text-slate-950 dark:text-white">{correctCount}</strong> de{' '}
-            <strong className="text-slate-950 dark:text-white">{logs.length}</strong> · Mejor racha:{' '}
-            <strong className="text-amber-600 dark:text-amber-400">{bestRunStreak}</strong>
-          </p>
+
+          {isComp ? (
+            <>
+              <div className="font-display text-5xl sm:text-7xl font-bold text-slate-950 dark:text-white tracking-tight">
+                {totalCompPoints.toLocaleString('es-ES')}{' '}
+                <span className="text-2xl sm:text-3xl font-semibold text-slate-400">
+                  / {maxCompPoints.toLocaleString('es-ES')} pts
+                </span>
+              </div>
+              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 mt-3">
+                Aciertos: <strong className="text-slate-950 dark:text-white">{correctCount}/{logs.length} ({pct}%)</strong> ·
+                Tiempo total: <strong className="font-mono text-slate-950 dark:text-white">{totalCompSeconds.toFixed(2)}s</strong>
+                {correctCount > 0 && (
+                  <>
+                    {' '}· Media por acierto:{' '}
+                    <strong className="font-mono text-blue-600 dark:text-blue-400">
+                      {avgCorrectSeconds.toFixed(2)}s
+                    </strong>
+                  </>
+                )}{' '}
+                · Mejor racha: <strong className="text-amber-600 dark:text-amber-400">{bestRunStreak}</strong>
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="font-display text-6xl sm:text-7xl font-bold text-slate-950 dark:text-white tracking-tight">
+                {pct}%
+              </div>
+              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 mt-3">
+                Has acertado <strong className="text-slate-950 dark:text-white">{correctCount}</strong> de{' '}
+                <strong className="text-slate-950 dark:text-white">{logs.length}</strong> · Mejor racha:{' '}
+                <strong className="text-amber-600 dark:text-amber-400">{bestRunStreak}</strong>
+              </p>
+            </>
+          )}
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
             {missedItems.length > 0 && (
@@ -760,7 +835,15 @@ export const PlayView: React.FC<PlayViewProps> = ({
                     {entry.item.displayName}
                   </div>
                   <div className="text-xs text-slate-600 dark:text-slate-400 truncate mt-0.5">
-                    {entry.correct ? entry.item.activeFlag.title : `Respondiste: ${entry.userAnswer}`}
+                    {entry.comp
+                      ? `${entry.comp.elapsedSeconds.toFixed(2)}s · ${
+                          entry.comp.gaveUp
+                            ? 'Respuesta mostrada (0 pts)'
+                            : `+${entry.comp.points} pts${entry.comp.hintsUsed > 0 ? ` (${entry.comp.hintsUsed}p)` : ''}`
+                        }`
+                      : entry.correct
+                        ? entry.item.activeFlag.title
+                        : `Respondiste: ${entry.userAnswer}`}
                   </div>
                 </div>
                 {entry.correct ? (
@@ -1018,100 +1101,145 @@ export const PlayView: React.FC<PlayViewProps> = ({
             </div>
           )}
 
-          {/* Typing Mode + Progressive Hints */}
-          {mode === 'typing' && (
-            <div className="space-y-4">
-              <form onSubmit={handleTypingSubmit} className="relative flex gap-3">
-                <input
-                  ref={inputRef}
-                  type="text"
-                  disabled={answered}
-                  value={typingValue}
-                  onChange={(e) => setTypingValue(e.target.value)}
-                  placeholder="Escribe el nombre del estado (en español o inglés)…"
-                  autoComplete="off"
-                  className="flex-1 px-5 py-4 rounded-2xl border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/60 text-base sm:text-lg font-semibold text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#E11D48]/40 focus:border-[#E11D48] disabled:opacity-60"
-                />
-                {!answered && (
-                  <button
-                    type="submit"
-                    disabled={!typingValue.trim()}
-                    className="px-6 py-4 rounded-2xl font-display font-bold text-base bg-[#E11D48] hover:bg-[#BE123C] disabled:opacity-40 text-white transition-colors"
-                  >
-                    Comprobar
-                  </button>
-                )}
-              </form>
+          {/* Competitivo Mode: Blind Manual Input + 0.01s Precision Timer + Hint Penalties */}
+          {mode === 'typing' && (() => {
+            const livePreview = scoreCompetitiveAnswer(liveElapsedMs, hintLevel, false);
+            const runningCompTotal = logs.reduce((s, l) => s + (l.comp?.points ?? 0), 0);
+            const canRevealAnswer = hintLevel >= 3;
 
-              {typingSuggestions.length > 0 && !answered && (
-                <div className="flex flex-wrap gap-2">
-                  {typingSuggestions.map((s) => (
+            return (
+              <div className="space-y-4">
+                {/* Live Competitive Telemetry Strip */}
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-900/[0.035] dark:bg-white/[0.04] border border-slate-900/10 dark:border-white/10">
+                  <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
+                    <span className="inline-flex items-center gap-2 font-mono text-base sm:text-lg font-extrabold tabular-nums text-slate-950 dark:text-white">
+                      <Timer className="w-5 h-5 text-[#E11D48] dark:text-[#FB7185]" />
+                      <span>{(liveElapsedMs / 1000).toFixed(2)}s</span>
+                    </span>
+
+                    {!answered && (
+                      <span className="font-mono text-xs sm:text-sm font-bold tabular-nums px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 ring-1 ring-emerald-500/30">
+                        Valor actual: {livePreview.points} pts
+                        {hintLevel > 0 ? ` (-${livePreview.hintPenaltyPct}%)` : ''}
+                      </span>
+                    )}
+                  </div>
+
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs sm:text-sm font-extrabold tabular-nums px-3 py-1 rounded-lg bg-slate-950 dark:bg-white/10 text-white">
+                    <Trophy className="w-4 h-4 text-amber-400" />
+                    <span>{runningCompTotal.toLocaleString('es-ES')} pts</span>
+                  </span>
+                </div>
+
+                <form onSubmit={handleTypingSubmit} className="relative flex gap-3">
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    disabled={answered}
+                    value={typingValue}
+                    onChange={(e) => {
+                      setTypingValue(e.target.value);
+                      if (wrongAttempt) setWrongAttempt(null);
+                    }}
+                    placeholder="Escribe el nombre del estado"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    className={`flex-1 px-5 py-4 rounded-2xl border bg-white dark:bg-slate-950/60 text-base sm:text-lg font-semibold text-slate-950 dark:text-white focus:outline-none focus:ring-2 disabled:opacity-60 transition-colors ${
+                      wrongAttempt
+                        ? 'border-rose-500 ring-2 ring-rose-500/30 focus:border-rose-500 focus:ring-rose-500/35'
+                        : 'border-slate-900/15 dark:border-white/15 focus:ring-[#E11D48]/40 focus:border-[#E11D48]'
+                    }`}
+                  />
+                  {!answered && (
                     <button
-                      key={s.entity.id}
+                      type="submit"
+                      disabled={!typingValue.trim()}
+                      className="px-6 py-4 rounded-2xl font-display font-bold text-base bg-[#E11D48] hover:bg-[#BE123C] disabled:opacity-40 text-white transition-colors"
+                    >
+                      Comprobar
+                    </button>
+                  )}
+                </form>
+
+                {wrongAttempt && !answered && (
+                  <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-500/12 border border-rose-500/30 text-xs sm:text-sm font-bold text-rose-700 dark:text-rose-300">
+                    <XCircle className="w-4 h-4 shrink-0" />
+                    <span>«{wrongAttempt}» no es correcto — el tiempo sigue corriendo</span>
+                  </div>
+                )}
+
+                {!answered && (
+                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                    <button
                       type="button"
+                      disabled={hintLevel >= 3}
                       onClick={() => {
-                        setTypingValue(s.displayName);
+                        setHintLevel((h) => Math.min(3, h + 1));
                         inputRef.current?.focus();
                       }}
-                      className="px-3.5 py-1.5 rounded-xl text-sm font-bold bg-slate-900/[0.06] dark:bg-white/10 text-slate-800 dark:text-slate-200 hover:bg-[#E11D48] hover:text-white transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border border-amber-500/35 bg-amber-500/12 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 disabled:opacity-40 transition-colors"
                     >
-                      {s.displayName}
+                      <HelpCircle className="w-4 h-4" />
+                      <span>
+                        {hintLevel === 0
+                          ? 'Pedir pista 1/3 (-25%)'
+                          : hintLevel === 1
+                            ? 'Pedir pista 2/3 (-50%)'
+                            : hintLevel === 2
+                              ? 'Pedir pista 3/3 (-75%)'
+                              : '3/3 pistas usadas (-75%)'}
+                      </span>
                     </button>
-                  ))}
-                </div>
-              )}
 
-              {!answered && (
-                <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                  <button
-                    type="button"
-                    disabled={hintLevel >= 3}
-                    onClick={() => setHintLevel((h) => Math.min(3, h + 1))}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold border border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 disabled:opacity-40 transition-colors"
-                  >
-                    <HelpCircle className="w-4 h-4" />
-                    <span>
-                      {hintLevel === 0
-                        ? 'Pedir pista (1/3)'
-                        : hintLevel === 1
-                          ? 'Siguiente pista (2/3)'
-                          : hintLevel === 2
-                            ? 'Última pista (3/3)'
-                            : 'Todas las pistas mostradas'}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleGiveUp}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-[#E11D48]"
-                  >
-                    <Eye className="w-4 h-4" />
-                    <span>Ver respuesta</span>
-                  </button>
-                </div>
-              )}
-
-              {hintLevel > 0 && !answered && (
-                <div className="rounded-2xl bg-amber-500/10 border border-amber-500/25 p-4 space-y-1.5 text-sm text-amber-950 dark:text-amber-200">
-                  <div>
-                    <strong>Pista 1:</strong> {CONTINENT_LABELS[currentItem.entity.continent]}
-                    {activeOrgNames.length > 0 ? ` · Organizaciones: ${activeOrgNames.join(', ')}` : ''}
+                    <button
+                      type="button"
+                      disabled={!canRevealAnswer}
+                      onClick={handleGiveUp}
+                      title={
+                        canRevealAnswer
+                          ? 'Muestra la respuesta y deja esta pregunta en 0 puntos'
+                          : 'Debes gastar antes las 3 pistas para poder mostrar la respuesta'
+                      }
+                      className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold border transition-all ${
+                        canRevealAnswer
+                          ? 'border-rose-500/45 bg-rose-500/12 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20'
+                          : 'border-slate-900/10 dark:border-white/10 bg-slate-900/[0.025] dark:bg-white/[0.03] text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                      }`}
+                    >
+                      {canRevealAnswer ? <Eye className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+                      <span>
+                        {canRevealAnswer
+                          ? 'Mostrar respuesta (0 pts)'
+                          : 'Mostrar respuesta (gasta las 3 pistas)'}
+                      </span>
+                    </button>
                   </div>
-                  {hintLevel >= 2 && (
+                )}
+
+                {hintLevel > 0 && !answered && (
+                  <div className="rounded-2xl bg-amber-500/10 border border-amber-500/25 p-4 space-y-1.5 text-sm text-amber-950 dark:text-amber-200">
                     <div>
-                      <strong>Pista 2:</strong> Capital: {currentItem.entity.capitalEs || 'Sin capital oficial'} ·
-                      Bandera adoptada en {currentItem.activeFlag.from}
+                      <strong>Pista 1 (-25%):</strong> {CONTINENT_LABELS[currentItem.entity.continent]}
+                      {activeOrgNames.length > 0 ? ` · Organizaciones: ${activeOrgNames.join(', ')}` : ''}
                     </div>
-                  )}
-                  {hintLevel >= 3 && (
-                    <div className="font-mono tracking-widest text-base pt-1">
-                      <strong>Pista 3:</strong> {buildLetterMask(currentItem.displayName)}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
+                    {hintLevel >= 2 && (
+                      <div>
+                        <strong>Pista 2 (-50%):</strong> Capital: {currentItem.entity.capitalEs || 'Sin capital oficial'} ·
+                        Bandera adoptada en {currentItem.activeFlag.from}
+                      </div>
+                    )}
+                    {hintLevel >= 3 && (
+                      <div className="font-mono tracking-widest text-base pt-1">
+                        <strong>Pista 3 (-75%):</strong> {buildLetterMask(currentItem.displayName)}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {answered && (
             <div
@@ -1132,6 +1260,23 @@ export const PlayView: React.FC<PlayViewProps> = ({
                   <span className="font-mono text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-lg bg-white/85 dark:bg-slate-900/85 text-slate-700 dark:text-slate-300">
                     {currentItem.activeFlag.from}–{currentItem.activeFlag.to ?? 'hoy'}
                   </span>
+                  {lastCompScore && (
+                    <span
+                      className={`font-mono text-xs sm:text-sm font-extrabold px-2.5 py-0.5 rounded-lg ${
+                        lastCompScore.points > 0
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-rose-600 text-white'
+                      }`}
+                    >
+                      {lastCompScore.points > 0 ? `+${lastCompScore.points} pts` : '0 pts'} ·{' '}
+                      {lastCompScore.elapsedSeconds.toFixed(2)}s
+                      {lastCompScore.gaveUp
+                        ? ' · Respuesta mostrada (-100%)'
+                        : lastCompScore.hintsUsed > 0
+                          ? ` · ${lastCompScore.hintsUsed} ${lastCompScore.hintsUsed === 1 ? 'pista' : 'pistas'} (-${lastCompScore.hintPenaltyPct}%)`
+                          : ''}
+                    </span>
+                  )}
                 </div>
                 <p className="text-sm text-slate-700 dark:text-slate-300">
                   {currentItem.activeFlag.title}

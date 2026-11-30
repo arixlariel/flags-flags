@@ -203,21 +203,89 @@ export function getAcceptedNames(item: ResolvedEntity): string[] {
   return Array.from(names).filter(Boolean);
 }
 
-export function isTypingAnswerCorrect(guess: string, target: ResolvedEntity): boolean {
+export function isTypingAnswerCorrect(
+  guess: string,
+  target: ResolvedEntity,
+  otherPool: ResolvedEntity[] = [],
+): boolean {
   const normGuess = normalizeText(guess);
   if (!normGuess) return false;
 
-  const candidates = getAcceptedNames(target).map(normalizeText);
+  const candidates = getAcceptedNames(target).map(normalizeText).filter(Boolean);
   for (const cand of candidates) {
-    if (!cand) continue;
     if (normGuess === cand) return true;
-    // Allow minor 1-char typo for names >= 6 chars, 2-char typo for names >= 11 chars
-    const maxDist = cand.length >= 11 ? 2 : cand.length >= 6 ? 1 : 0;
+  }
+
+  // Never forgive a "typo" if the player actually typed another real entity's name (e.g. Zambia vs Gambia, Irak vs Irán)
+  for (const other of otherPool) {
+    if (other.entity.id === target.entity.id) continue;
+    for (const otherName of getAcceptedNames(other)) {
+      if (normalizeText(otherName) === normGuess) {
+        return false;
+      }
+    }
+  }
+
+  for (const cand of candidates) {
+    const maxDist = cand.length >= 13 ? 2 : cand.length >= 7 ? 1 : 0;
     if (maxDist > 0 && levenshtein(normGuess, cand) <= maxDist) {
       return true;
     }
   }
   return false;
+}
+
+export interface CompetitiveScoreResult {
+  points: number;
+  baseTimePoints: number;
+  hintPenaltyPct: number;
+  elapsedSeconds: number;
+}
+
+export const HINT_PENALTY_PCT: Record<number, number> = {
+  0: 0,
+  1: 25,
+  2: 50,
+  3: 75,
+};
+
+/**
+ * High-precision competitive scoring (0.01s resolution):
+ * - <= 1.50s: 1,000 base pts
+ * - > 1.50s: smooth exponential decay (1000 * e^(-0.055 * (t - 1.5))), floor 150 base pts
+ * - Each hint deducts 25% (-25% / -50% / -75%)
+ * - Revealing the answer (only unlocked after spending all 3 hints) yields 0 pts (-100%)
+ */
+export function scoreCompetitiveAnswer(
+  elapsedMs: number,
+  hintsUsed: number,
+  gaveUp: boolean,
+): CompetitiveScoreResult {
+  const elapsedSeconds = Math.max(0, Math.round(elapsedMs / 10) / 100);
+  const clampedHints = Math.max(0, Math.min(3, hintsUsed));
+  const hintPenaltyPct = gaveUp ? 100 : (HINT_PENALTY_PCT[clampedHints] ?? 75);
+
+  if (gaveUp) {
+    return {
+      points: 0,
+      baseTimePoints: 0,
+      hintPenaltyPct: 100,
+      elapsedSeconds,
+    };
+  }
+
+  const overtime = Math.max(0, elapsedSeconds - 1.5);
+  const rawTimePts = overtime <= 0 ? 1000 : 1000 * Math.exp(-0.055 * overtime);
+  const baseTimePoints = Math.max(150, Math.round(rawTimePts));
+  const multiplier = (100 - hintPenaltyPct) / 100;
+  const points = Math.max(1, Math.round(baseTimePoints * multiplier));
+
+  return {
+    points,
+    baseTimePoints,
+    hintPenaltyPct,
+    elapsedSeconds,
+  };
 }
 
 export function shuffle<T>(arr: T[]): T[] {
