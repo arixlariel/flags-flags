@@ -68,20 +68,18 @@ const MODE_CARDS: Array<{
   id: QuizMode;
   title: string;
   desc: string;
-  badge?: string;
   icon: React.ReactNode;
 }> = [
   {
     id: 'multiple',
     title: 'Clásico',
     desc: 'Adivina el estado que representa una bandera entre seis opciones',
-    badge: 'Difícil',
     icon: <ListChecks className="w-5 h-5 sm:w-6 sm:h-6" />,
   },
   {
     id: 'reverse',
-    title: 'Modo Inverso',
-    desc: 'Te damos el nombre del estado y eliges su bandera entre cuatro',
+    title: 'Inverso',
+    desc: 'Adivina la bandera que representa un estado entre seis opciones',
     icon: <Layers className="w-5 h-5 sm:w-6 sm:h-6" />,
   },
   {
@@ -185,7 +183,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
       setHintLevel(0);
       setMainFlagLoaded(activeMode === 'reverse');
       if (activeMode !== 'typing') {
-        const optCount = activeMode === 'reverse' ? 4 : 6;
+        const optCount = 6;
         const optPool = fullPool.length >= optCount ? fullPool : pool;
         setOptions(
           pickQuizOptions(targetItem, optPool, optCount, dataset.svgSignatures, yearAllPool),
@@ -273,7 +271,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
     setupRound(queue[nextIdx], pool, mode);
   }, [answered, index, queue, setupRound, pool, mode]);
 
-  // Keyboard shortcuts (1-6 for Clásico, 1-4 for Inverso, Enter for next)
+  // Keyboard shortcuts (1-6 for Clásico and Inverso, Enter for next)
   useEffect(() => {
     if (phase !== 'playing') return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -284,8 +282,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
       }
       if (!answered && mode !== 'typing') {
         const num = Number(e.key);
-        const maxKey = mode === 'reverse' ? 4 : 6;
-        if (num >= 1 && num <= maxKey && options[num - 1]) {
+        if (num >= 1 && num <= 6 && options[num - 1]) {
           e.preventDefault();
           handleOptionSelect(options[num - 1]);
         }
@@ -353,32 +350,19 @@ export const PlayView: React.FC<PlayViewProps> = ({
                   }`}
                 >
                   {/* Icon INLINE on the same horizontal row as title */}
-                  <div className="flex items-center justify-between gap-2.5">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={`shrink-0 ${
-                          active
-                            ? 'text-[#FB7185]'
-                            : 'text-[#E11D48] dark:text-[#FB7185]'
-                        }`}
-                      >
-                        {card.icon}
-                      </span>
-                      <span className="font-display font-bold text-lg sm:text-xl truncate">
-                        {card.title}
-                      </span>
-                    </div>
-                    {card.badge && (
-                      <span
-                        className={`shrink-0 font-mono text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md ${
-                          active
-                            ? 'bg-[#E11D48] text-white'
-                            : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                        }`}
-                      >
-                        {card.badge}
-                      </span>
-                    )}
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className={`shrink-0 ${
+                        active
+                          ? 'text-[#FB7185]'
+                          : 'text-[#E11D48] dark:text-[#FB7185]'
+                      }`}
+                    >
+                      {card.icon}
+                    </span>
+                    <span className="font-display font-bold text-lg sm:text-xl truncate">
+                      {card.title}
+                    </span>
                   </div>
                   <p
                     className={`text-sm leading-relaxed ${
@@ -805,7 +789,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
 
   return (
     <div className="max-w-5xl xl:max-w-6xl mx-auto space-y-5">
-      {/* Top Quiz Bar: Left = Back | Right = [1. Año] -> [2. Racha (from 0, persistent icon)] -> [3. Nº pregunta] */}
+      {/* Top Quiz Bar: Left = Back | Right = [1. Nº pregunta] -> [2. Racha (from 0, persistent icon)] -> [3. Año] */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <button
           type="button"
@@ -816,9 +800,9 @@ export const PlayView: React.FC<PlayViewProps> = ({
         </button>
 
         <div className="flex items-center gap-2.5 sm:gap-3 font-mono text-xs sm:text-sm font-bold">
-          {/* 1. Año */}
-          <span className="px-3 py-1.5 rounded-xl bg-slate-950 dark:bg-white/10 text-white">
-            {year}
+          {/* 1. Número de pregunta */}
+          <span className="px-3 py-1.5 rounded-xl bg-slate-900/[0.05] dark:bg-white/[0.06] text-slate-800 dark:text-slate-200 ring-1 ring-slate-900/8 dark:ring-white/10">
+            {String(index + 1).padStart(2, '0')} / {String(queue.length).padStart(2, '0')}
           </span>
 
           {/* 2. Racha (always visible starting at 0, icon never disappears) */}
@@ -838,9 +822,9 @@ export const PlayView: React.FC<PlayViewProps> = ({
             <span>{streak}</span>
           </span>
 
-          {/* 3. Número de pregunta */}
-          <span className="px-3 py-1.5 rounded-xl bg-slate-900/[0.05] dark:bg-white/[0.06] text-slate-800 dark:text-slate-200 ring-1 ring-slate-900/8 dark:ring-white/10">
-            {String(index + 1).padStart(2, '0')} / {String(queue.length).padStart(2, '0')}
+          {/* 3. Año */}
+          <span className="px-3 py-1.5 rounded-xl bg-slate-950 dark:bg-white/10 text-white">
+            {year}
           </span>
         </div>
       </div>
@@ -966,28 +950,28 @@ export const PlayView: React.FC<PlayViewProps> = ({
             </div>
           )}
 
-          {/* 4 Flags Grid for Modo Inverso */}
+          {/* 6 Flags Grid for Inverso (same ultra-hard perceptual/twin engine + boxless natural aspect ratios) */}
           {mode === 'reverse' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               {options.map((opt, i) => {
                 const isTarget = opt.entity.id === currentItem.entity.id;
                 const isSelected = selectedId === opt.entity.id;
                 let style =
-                  'border border-slate-900/12 dark:border-white/12 bg-slate-900/[0.025] dark:bg-white/[0.03] hover:border-slate-900/40 dark:hover:border-white/35';
+                  'border border-slate-900/12 dark:border-white/12 bg-slate-900/[0.025] dark:bg-white/[0.035] hover:border-slate-900/40 dark:hover:border-white/35 hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.065]';
                 let badgeStyle =
-                  'bg-white/90 dark:bg-slate-900 border border-slate-900/12 dark:border-white/12 text-slate-600 dark:text-slate-400';
+                  'bg-white/90 dark:bg-slate-900/90 border border-slate-900/12 dark:border-white/12 text-slate-600 dark:text-slate-400';
 
                 if (answered) {
                   if (isTarget) {
                     style =
                       'border-2 border-emerald-500 dark:border-emerald-400 bg-emerald-500/20 dark:bg-emerald-500/25 ring-2 ring-emerald-500/35 shadow-lg shadow-emerald-500/20';
-                    badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+                    badgeStyle = 'bg-emerald-600 dark:bg-emerald-500 text-white border-emerald-600 dark:border-emerald-400 shadow-sm';
                   } else if (isSelected) {
                     style =
                       'border-2 border-rose-600 dark:border-rose-500 bg-rose-500/20 dark:bg-rose-500/25 ring-2 ring-rose-500/35 shadow-lg shadow-rose-500/20';
-                    badgeStyle = 'bg-rose-600 text-white border-rose-600';
+                    badgeStyle = 'bg-rose-600 dark:bg-rose-500 text-white border-rose-600 dark:border-rose-400 shadow-sm';
                   } else {
-                    style = 'border border-slate-900/8 dark:border-white/8 opacity-45';
+                    style = 'border border-slate-900/8 dark:border-white/8 bg-slate-900/[0.015] dark:bg-white/[0.02] opacity-50';
                   }
                 }
                 return (
@@ -996,10 +980,10 @@ export const PlayView: React.FC<PlayViewProps> = ({
                     type="button"
                     disabled={answered}
                     onClick={() => handleOptionSelect(opt)}
-                    className={`relative p-6 sm:p-7 rounded-2xl flex flex-col items-center justify-center gap-3 transition-all ${style}`}
+                    className={`group relative min-h-[9.5rem] sm:min-h-[11.5rem] p-5 sm:p-6 rounded-2xl flex flex-col items-center justify-center gap-3 transition-all ${style}`}
                   >
                     <span
-                      className={`absolute top-3 left-3 w-7 h-7 rounded-lg font-mono text-xs font-extrabold flex items-center justify-center ${badgeStyle}`}
+                      className={`absolute top-3 left-3 w-7 h-7 rounded-lg font-mono text-xs sm:text-sm font-extrabold flex items-center justify-center transition-colors ${badgeStyle}`}
                     >
                       {i + 1}
                     </span>
@@ -1009,11 +993,24 @@ export const PlayView: React.FC<PlayViewProps> = ({
                     {answered && isSelected && !isTarget && (
                       <XCircle className="absolute top-3 right-3 w-6 h-6 text-rose-600 dark:text-rose-400" />
                     )}
-                    <FlagFrame svg={opt.activeFlag.svg} alt={`Opción ${i + 1}`} size="md" eager />
+                    <img
+                      src={flagUrl(opt.activeFlag.svg)}
+                      alt={`Opción ${i + 1}`}
+                      loading="eager"
+                      decoding="sync"
+                      fetchPriority="high"
+                      draggable={false}
+                      className="h-20 sm:h-28 md:h-32 w-auto max-w-full object-contain select-none transition-transform duration-200 group-hover:scale-[1.03] [filter:drop-shadow(0_3px_8px_rgba(15,23,42,0.28))]"
+                    />
                     {answered && (
-                      <span className="text-sm sm:text-base font-bold text-slate-950 dark:text-white text-center">
-                        {opt.displayName}
-                      </span>
+                      <div className="text-center leading-tight">
+                        <div className="text-sm sm:text-base font-bold text-slate-950 dark:text-white">
+                          {opt.displayName}
+                        </div>
+                        <div className="font-mono text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                          {opt.activeFlag.ratio || opt.entity.ratio}
+                        </div>
+                      </div>
                     )}
                   </button>
                 );

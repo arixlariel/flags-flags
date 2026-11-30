@@ -187,7 +187,6 @@ export default function App() {
 
       {/* Rich Editorial Footer */}
       <footer className="mt-14 border-t border-slate-900/10 dark:border-white/10 bg-white/75 dark:bg-[#0B0F1A]/85 backdrop-blur-md">
-        <div className="heraldic-ribbon w-full opacity-75" aria-hidden="true" />
         <div className="max-w-[1480px] mx-auto px-5 sm:px-8 lg:px-10 py-12">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
             {/* Brand & Stats */}

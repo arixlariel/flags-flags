@@ -169,7 +169,6 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
     return (
       <div className="space-y-6">
         <section className="rounded-3xl bg-gradient-to-br from-slate-950 via-[#10182B] to-slate-950 border border-slate-800 dark:border-white/10 shadow-xl overflow-hidden text-white">
-          <div className="heraldic-ribbon w-full" aria-hidden="true" />
           <div className="p-8 sm:p-11 flex flex-col md:flex-row md:items-center justify-between gap-7">
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-bold bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/35 mb-3.5">
@@ -381,11 +380,11 @@ export const ChronoFlagView: React.FC<ChronoFlagViewProps> = ({
           ← Volver a ChronoFlag
         </button>
         <div className="flex items-center gap-3 font-mono text-xs sm:text-sm font-bold">
-          <span className="px-3 py-1.5 rounded-xl bg-slate-950 dark:bg-[#E11D48] text-white">
-            {runningTotal.toLocaleString('es-ES')} pts
-          </span>
           <span className="px-3 py-1.5 rounded-xl bg-slate-900/[0.05] dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 ring-1 ring-slate-900/8 dark:ring-white/10">
             {String(idx + 1).padStart(2, '0')} / {String(rounds.length).padStart(2, '0')}
+          </span>
+          <span className="px-3 py-1.5 rounded-xl bg-slate-950 dark:bg-[#E11D48] text-white">
+            {runningTotal.toLocaleString('es-ES')} pts
           </span>
         </div>
       </div>

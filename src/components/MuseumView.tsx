@@ -364,8 +364,6 @@ const FlagHistoryModal: React.FC<FlagHistoryModalProps> = ({
         className="w-full max-w-4xl rounded-3xl border border-slate-900/15 dark:border-white/15 bg-white dark:bg-[#0E1422] shadow-2xl overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="heraldic-ribbon w-full" aria-hidden="true" />
-
         {/* Header */}
         <div className="px-6 sm:px-8 py-5 border-b border-slate-900/8 dark:border-white/8 flex items-center justify-between gap-3">
           <div>

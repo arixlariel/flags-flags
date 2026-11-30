@@ -30,8 +30,6 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-900/10 dark:border-white/10 bg-[#F6F4EF]/85 dark:bg-[#070A12]/85 backdrop-blur-xl">
-      <div className="heraldic-ribbon w-full" aria-hidden="true" />
-
       <div className="max-w-[1480px] mx-auto px-5 sm:px-8 lg:px-10 h-20 flex items-center justify-between gap-4">
         {/* Signature Brand Mark */}
         <button

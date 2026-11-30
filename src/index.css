@@ -26,22 +26,6 @@
   }
 }
 
-/* Signature 4-tincture heraldic ribbon */
-.heraldic-ribbon {
-  height: 3px;
-  background: linear-gradient(
-    90deg,
-    #e11d48 0%,
-    #e11d48 25%,
-    #f59e0b 25%,
-    #f59e0b 50%,
-    #2563eb 50%,
-    #2563eb 75%,
-    #10b981 75%,
-    #10b981 100%
-  );
-}
-
 /* Refined museum-grade glass & gallery cards */
 .atelier-card {
   background-color: rgba(255, 255, 255, 0.92);
