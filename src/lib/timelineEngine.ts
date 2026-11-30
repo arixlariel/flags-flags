@@ -229,11 +229,174 @@ export function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
+interface DecodedSig {
+  /** 54 pixels (9x6), 3 bytes each (R, G, B in 0..255) */
+  rgb: Uint8Array;
+  /** 10 perceptual color buckets normalized to sum to 1 */
+  hist: Float32Array;
+}
+
+const sigCache = new Map<string, DecodedSig>();
+
+function classifyColorBucket(r: number, g: number, b: number): number {
+  // 0: white, 1: black/dark-gray, 2: light/mid-gray, 3: red, 4: maroon/dark-red,
+  // 5: orange, 6: yellow/gold, 7: green, 8: sky/cyan-blue, 9: navy/royal-blue
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const sat = max === 0 ? 0 : (max - min) / max;
+  if (min > 205) return 0; // white
+  if (max < 55) return 1; // black
+  if (sat < 0.2) return max > 175 ? 0 : max < 85 ? 1 : 2;
+  if (r >= g && r >= b) {
+    if (g > 150 && b < 105) return 6; // yellow/gold
+    if (g >= 80 && g <= 165 && b < 90 && r - g < 135) return 5; // orange
+    return r < 145 ? 4 : 3; // maroon vs bright red
+  }
+  if (g >= r && g >= b) {
+    if (b > 135 && g - b < 55) return 8; // cyan / light blue
+    return 7; // green
+  }
+  // Blue dominant
+  return g > 110 || max > 195 ? 8 : 9; // sky blue vs navy/royal blue
+}
+
+function decodeSvgSignature(sig: string | undefined): DecodedSig | null {
+  if (!sig || sig.length < 162) return null;
+  const cached = sigCache.get(sig);
+  if (cached) return cached;
+  const rgb = new Uint8Array(54 * 3);
+  const hist = new Float32Array(10);
+  for (let i = 0; i < 54; i++) {
+    const r = parseInt(sig[i * 3], 16) * 17;
+    const g = parseInt(sig[i * 3 + 1], 16) * 17;
+    const b = parseInt(sig[i * 3 + 2], 16) * 17;
+    rgb[i * 3] = r;
+    rgb[i * 3 + 1] = g;
+    rgb[i * 3 + 2] = b;
+    hist[classifyColorBucket(r, g, b)] += 1 / 54;
+  }
+  const decoded: DecodedSig = { rgb, hist };
+  sigCache.set(sig, decoded);
+  return decoded;
+}
+
+function redmeanPixelDist(a: Uint8Array, ia: number, b: Uint8Array, ib: number): number {
+  const r1 = a[ia];
+  const g1 = a[ia + 1];
+  const b1 = a[ia + 2];
+  const r2 = b[ib];
+  const g2 = b[ib + 1];
+  const b2 = b[ib + 2];
+  const rm = (r1 + r2) * 0.5;
+  const dr = r1 - r2;
+  const dg = g1 - g2;
+  const db = b1 - b2;
+  return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db) / 765;
+}
+
+function computeVisualSimilarityScore(sigA: DecodedSig | null, sigB: DecodedSig | null): number {
+  if (!sigA || !sigB) return 0;
+  const a = sigA.rgb;
+  const b = sigB.rgb;
+
+  let dDir = 0;
+  let dFlipX = 0;
+  let dFlipY = 0;
+  let dRot180 = 0;
+  let dTrans = 0;
+  let dCanton = 0;
+
+  for (let y = 0; y < 6; y++) {
+    for (let x = 0; x < 9; x++) {
+      const i = (y * 9 + x) * 3;
+      dDir += redmeanPixelDist(a, i, b, i);
+      dFlipX += redmeanPixelDist(a, i, b, (y * 9 + (8 - x)) * 3);
+      dFlipY += redmeanPixelDist(a, i, b, ((5 - y) * 9 + x) * 3);
+      dRot180 += redmeanPixelDist(a, i, b, ((5 - y) * 9 + (8 - x)) * 3);
+      const tx = Math.floor((y * 9) / 6);
+      const ty = Math.floor((x * 6) / 9);
+      dTrans += redmeanPixelDist(a, i, b, (ty * 9 + tx) * 3);
+      if (y < 3 && x < 4) {
+        dCanton += redmeanPixelDist(a, i, b, i);
+      }
+    }
+  }
+
+  const bestGridSim = Math.max(
+    1 - dDir / 54,
+    (1 - dFlipX / 54) * 0.96,
+    (1 - dFlipY / 54) * 0.96,
+    (1 - dRot180 / 54) * 0.91,
+    (1 - dTrans / 54) * 0.88,
+  );
+  const cantonSim = 1 - dCanton / 12;
+
+  // Color-palette histogram intersection (0..1)
+  let histOverlap = 0;
+  for (let k = 0; k < 10; k++) {
+    histOverlap += Math.min(sigA.hist[k], sigB.hist[k]);
+  }
+
+  // Non-linear sharpening so truly identical/twin flags pull cleanly ahead of loosely colored flags
+  const sharpGrid = Math.pow(Math.max(0, bestGridSim), 1.65) * 44;
+  const sharpCanton = Math.pow(Math.max(0, cantonSim), 1.8) * 9;
+  const sharpHist = Math.pow(Math.max(0, histOverlap), 1.35) * 18;
+
+  return sharpGrid + sharpCanton + sharpHist;
+}
+
+function computeNameTrapScore(nameA: string, nameB: string): number {
+  const a = normalizeText(nameA);
+  const b = normalizeText(nameB);
+  if (!a || !b || a === b) return 0;
+
+  // Ignore generic leading stopwords when checking prefix confusion
+  const stripGeneric = (s: string) =>
+    s.replace(/^(republica|islas|isla|san|santa|santo|estados|reino|principado|territorio|tierras)\s+(de\s+|del\s+|la\s+|las\s+|los\s+)?/, '');
+  const sa = stripGeneric(a);
+  const sb = stripGeneric(b);
+
+  // Direct short edit distance on full or stripped name (e.g. Irán/Irak, Níger/Nigeria, Malí/Malaui, Gambia/Zambia, Eslovenia/Eslovaquia)
+  const dist = Math.min(levenshtein(a, b), sa && sb ? levenshtein(sa, sb) : 99);
+  if (dist <= 2) return 11;
+  if (dist === 3 && Math.min(a.length, b.length) >= 5) return 7.5;
+
+  // Shared strong prefix (e.g. Guinea / Guinea-Bisáu / Guinea Ecuatorial, Sudán / Sudán del Sur, Corea…)
+  let prefix = 0;
+  const minLen = Math.min(a.length, b.length);
+  while (prefix < minLen && a[prefix] === b[prefix]) prefix++;
+  if (prefix >= 5) return 7;
+
+  // Shared core word (e.g. "congo", "guinea", "samoa", "virgenes", "dominica")
+  const wordsA = new Set(a.split(' ').filter((w) => w.length >= 4 && !['islas', 'isla', 'republica', 'santa', 'santo', 'norte', 'sur', 'nueva', 'nuevo', 'del', 'las', 'los'].includes(w)));
+  for (const w of b.split(' ')) {
+    if (wordsA.has(w)) return 8.5;
+  }
+  return 0;
+}
+
+function computeGeoProximityScore(a: FlagEntity, b: FlagEntity): number {
+  let score = 0;
+  if (a.subregion && b.subregion && a.subregion === b.subregion) {
+    score += 3.5;
+  } else if (a.continent === b.continent) {
+    score += 1.5;
+  }
+  if (a.latlng && b.latlng) {
+    const dLat = a.latlng[0] - b.latlng[0];
+    const dLon = a.latlng[1] - b.latlng[1];
+    const approxDeg = Math.hypot(dLat, dLon);
+    if (approxDeg < 15) score += 2.2;
+    else if (approxDeg < 35) score += 1.0;
+  }
+  return score;
+}
+
 export function pickQuizOptions(
   target: ResolvedEntity,
   pool: ResolvedEntity[],
   count: number,
-  trapMode: boolean,
+  svgSignatures: Record<string, string> = {},
   fallbackPool: ResolvedEntity[] = [],
 ): ResolvedEntity[] {
   const seen = new Set<string>([target.entity.id]);
@@ -246,12 +409,11 @@ export function pickQuizOptions(
   }
   // If filtered pool has fewer than `count - 1` distractors (e.g. Antarctica), top up from same-year global pool
   if (others.length < count - 1 && fallbackPool.length > 0) {
-    for (const item of shuffle(fallbackPool)) {
+    for (const item of fallbackPool) {
       if (!seen.has(item.entity.id)) {
         seen.add(item.entity.id);
         others.push(item);
       }
-      if (others.length >= count + 6) break;
     }
   }
 
@@ -259,30 +421,56 @@ export function pickQuizOptions(
     return shuffle([target, ...others]);
   }
 
-  if (!trapMode) {
-    return shuffle([target, ...shuffle(others).slice(0, count - 1)]);
-  }
-
-  // Modo Trampa: rank distractors by visualGroup match + shared color palette + same continent
+  // Ultra-hard distractor engine: combines exact active-year SVG perceptual matching
+  // (direct, flipX, flipY, rotate180, transpose, canton, 10-bucket color palette),
+  // curated exact twin/trap graph, human name-confusion traps, ratio, and geography.
+  const targetSig = decodeSvgSignature(svgSignatures[target.activeFlag.svg]);
   const targetColors = new Set(target.entity.colors);
+  const targetPeers = new Set(target.entity.trapPeers || []);
+  const targetRatio = target.activeFlag.ratio || target.entity.ratio;
+
   const scored = others.map((cand) => {
-    let score = Math.random() * 1.4;
-    if (cand.entity.visualGroup === target.entity.visualGroup && target.entity.visualGroup !== 'unique') {
-      score += 8;
+    const candSig = decodeSvgSignature(svgSignatures[cand.activeFlag.svg]);
+    let score = computeVisualSimilarityScore(targetSig, candSig);
+
+    // Direct curated twin / notorious human confusion peer
+    if (targetPeers.has(cand.entity.id) || (cand.entity.trapPeers && cand.entity.trapPeers.includes(target.entity.id))) {
+      score += 14.5;
     }
+
+    // Same curated vexillological cluster
+    if (cand.entity.visualGroup === target.entity.visualGroup && target.entity.visualGroup !== 'unique') {
+      score += 7.0;
+    }
+
+    // Fallback metadata color overlap (extra boost if signatures unavailable)
     let sharedColors = 0;
     for (const c of cand.entity.colors) {
       if (targetColors.has(c)) sharedColors++;
     }
-    score += sharedColors * 1.8;
-    if (cand.entity.continent === target.entity.continent) {
-      score += 1.2;
+    score += sharedColors * 1.1;
+
+    // Human name-confusion trap (Eslovenia/Eslovaquia, Guinea/*, Irán/Irak, Congo/*, etc.)
+    score += computeNameTrapScore(target.displayName, cand.displayName);
+
+    // Same official aspect ratio makes shape harder to distinguish
+    const candRatio = cand.activeFlag.ratio || cand.entity.ratio;
+    if (targetRatio && candRatio === targetRatio) {
+      score += 2.2;
     }
+
+    // Same subregion / neighbor proximity
+    score += computeGeoProximityScore(target.entity, cand.entity);
+
+    // Microscopic jitter only to break near-identical ties across games without losing real twins
+    score += Math.random() * 0.75;
+
     return { cand, score };
   });
 
   scored.sort((a, b) => b.score - a.score);
-  const topTraps = shuffle(scored.slice(0, Math.min(count + 4, scored.length)).map((s) => s.cand)).slice(0, count - 1);
+  // Zero dilution: pick the exact top (count - 1) most brutal distractors
+  const topTraps = scored.slice(0, count - 1).map((s) => s.cand);
   return shuffle([target, ...topTraps]);
 }
 

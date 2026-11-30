@@ -7,10 +7,16 @@ Builds src/data/dataset.json for flags.flags by combining:
   - Curated 1900-2026 historical timelines, dissolved states, and dynamic organizations
 """
 
+import glob
 import json
 import math
 import os
 import re
+import shutil
+import struct
+import subprocess
+import tempfile
+import zlib
 from datetime import datetime, timezone
 
 ROOT = "/Users/arixlariel/Desktop/software/flags.flags"
@@ -135,7 +141,7 @@ EXTRA_ALIASES = {
     "nu": ["Niue"],
 }
 
-# Curated visual similarity groups for "Modo Trampa"
+# Curated visual similarity groups for ultra-hard Clásico distractors
 VISUAL_GROUPS = {
     # Red-white-blue horizontal/vertical
     "fr": "tri-v-bwr", "nl": "tri-h-rwb", "lu": "tri-h-rwb", "py": "tri-h-rwb",
@@ -152,6 +158,7 @@ VISUAL_GROUPS = {
     "mt": "bicolor-rw", "at": "bicolor-rw", "lv": "bicolor-rw", "pe": "bicolor-rw",
     "bh": "bicolor-rw", "qa": "bicolor-rw", "jp": "bicolor-rw", "gl": "bicolor-rw",
     "ca": "bicolor-rw", "ch": "bicolor-rw", "to": "bicolor-rw", "ge": "bicolor-rw",
+    "smom": "bicolor-rw", "gb-eng": "bicolor-rw",
     "dk": "nordic-cross", "no": "nordic-cross", "se": "nordic-cross", "fi": "nordic-cross",
     "is": "nordic-cross", "fo": "nordic-cross", "ax": "nordic-cross",
     # Ireland / Ivory Coast / Italy / Mexico / Hungary / Bulgaria / India / Niger
@@ -168,32 +175,113 @@ VISUAL_GROUPS = {
     "eg": "pan-arab", "sy": "pan-arab", "iq": "pan-arab", "ye": "pan-arab",
     "jo": "pan-arab", "ps": "pan-arab", "sd": "pan-arab", "kw": "pan-arab",
     "ae": "pan-arab", "ly": "pan-arab", "om": "pan-arab", "eh": "pan-arab",
+    "so-sl": "pan-arab",
     # Central America & Rio de la Plata (blue-white-blue)
     "ar": "blue-white-blue", "uy": "blue-white-blue", "hn": "blue-white-blue",
     "ni": "blue-white-blue", "sv": "blue-white-blue", "gt": "blue-white-blue",
     "cr": "blue-white-blue", "il": "blue-white-blue", "gr": "blue-white-blue",
     "bw": "blue-white-blue", "fm": "blue-white-blue", "so": "blue-white-blue",
+    "sm": "blue-white-blue", "aq": "blue-white-blue", "gb-sct": "blue-white-blue",
     # Union Jack cantons
     "au": "union-jack", "nz": "union-jack", "fj": "union-jack", "tv": "union-jack",
     "ck": "union-jack", "nu": "union-jack", "gb": "union-jack", "bm": "union-jack",
     "ky": "union-jack", "fk": "union-jack", "vg": "union-jack", "tc": "union-jack",
+    "ms": "union-jack", "ai": "union-jack", "sh": "union-jack", "pn": "union-jack",
+    "gs": "union-jack", "io": "union-jack",
     # Star & crescent
     "tr": "crescent", "tn": "crescent", "dz": "crescent", "pk": "crescent",
     "az": "crescent", "tm": "crescent", "uz": "crescent", "km": "crescent",
-    "mv": "crescent", "ly": "pan-arab",
+    "mv": "crescent", "cy-nc": "crescent",
     # Black-red-gold / Belgium / Germany / Uganda / Angola / PNG
     "de": "black-red-gold", "be": "black-red-gold", "ug": "black-red-gold",
     "ao": "black-red-gold", "pg": "black-red-gold", "tl": "black-red-gold",
     # Blue-yellow (Ukraine, Sweden, Palau, Kazakhstan, Rwanda, Barbados, Bosnia)
     "ua": "blue-yellow", "kz": "blue-yellow", "pw": "blue-yellow", "bb": "blue-yellow",
     "ba": "blue-yellow", "rw": "blue-yellow", "lc": "blue-yellow", "bs": "blue-yellow",
-    # Green-red-white / Bangladesh / Japan / Palau / Morocco / Vietnam / China
+    "vc": "blue-yellow", "nr": "blue-yellow", "cw": "blue-yellow", "aw": "blue-yellow",
+    "mh": "blue-yellow", "sb": "blue-yellow", "tk": "blue-yellow",
+    # Red field / stars / dragons
     "vn": "red-star", "cn": "red-star", "ma": "red-star", "kg": "red-star",
     "me": "red-star", "al": "red-star", "mk": "red-star", "bd": "circle-center",
-    # Baltic / Eastern blue-black-white
-    "ee": "baltic", "lv": "bicolor-rw", "by": "red-green", "pt": "red-green",
-    "bf": "pan-african", "mg": "red-green",
+    "hk": "red-star", "im": "red-star",
+    # Multi-color / chevron / diagonal African & Caribbean
+    "za": "chevron-multi", "jm": "chevron-multi", "na": "chevron-multi", "tz": "chevron-multi",
+    "tt": "chevron-multi", "cd": "chevron-multi", "kn": "chevron-multi", "sc": "chevron-multi",
+    "mz": "chevron-multi", "ke": "chevron-multi", "ss": "chevron-multi", "vu": "chevron-multi",
+    "sz": "chevron-multi", "dj": "chevron-multi", "er": "chevron-multi", "gq": "chevron-multi",
+    # Baltic / Eastern / Red-Green
+    "ee": "baltic", "by": "red-green", "pt": "red-green", "mg": "red-green",
+    "md-pmr": "red-green",
 }
+
+# Bi-directional exact vexillological twins AND notorious human name-confusion traps
+# Every group connects all members as high-priority trapPeers in Clásico.
+HARD_TRAP_GROUPS = [
+    # Exact visual twin cliques
+    ["ro", "td", "ad", "md"],
+    ["id", "mc", "pl", "sg", "mt", "gl"],
+    ["at", "lv", "pe", "lb", "ca"],
+    ["bh", "qa"],
+    ["ie", "ci", "it", "mx", "in", "ne"],
+    ["hu", "bg", "ir", "tj", "it"],
+    ["nl", "lu", "py", "hr", "fr"],
+    ["ru", "si", "sk", "rs", "hr", "cz"],
+    ["co", "ec", "ve", "am"],
+    ["eg", "sy", "iq", "ye", "sd", "jo", "ps", "kw", "ae", "eh", "so-sl"],
+    ["ml", "gn", "sn", "cm", "gh", "bj", "bf", "cg", "gw", "st", "tg", "et", "bo", "lt", "mm"],
+    ["sv", "hn", "ni", "ar", "uy", "gt", "il", "gr"],
+    ["au", "nz", "ck", "nu", "fj", "tv", "bm", "ky", "fk", "vg", "tc", "ms", "ai", "sh", "pn", "gs", "io"],
+    ["dk", "no", "is", "se", "fi", "fo", "ax"],
+    ["us", "lr", "my", "pr", "cu", "cl", "tw", "ws", "th", "cr", "kp", "pa"],
+    ["tr", "tn", "dz", "pk", "az", "tm", "uz", "km", "mv", "cy-nc", "mr", "ly"],
+    ["de", "be", "ug", "ao", "pg", "tl"],
+    ["jp", "bd", "pw", "kr", "la", "gl", "mk", "kg"],
+    ["ch", "to", "dk", "smom", "mt", "ge", "gb-eng"],
+    ["vn", "cn", "ma", "kg", "me", "al", "mk", "hk", "im"],
+    ["ua", "se", "pw", "kz", "bb", "ba", "rw", "lc", "bs", "vc", "nr", "cw", "aw", "mh", "sb"],
+    ["za", "vu", "jm", "na", "tz", "mz", "ke", "ss", "zw", "sz", "gy", "kn", "sc", "dj", "er"],
+    ["by", "md-pmr", "pt", "mg", "om", "bg", "dz", "pk"],
+    ["sm", "va", "mc", "ad", "li", "mt", "smom"],
+    ["gb-sct", "gr", "il", "hn", "fm", "so", "aq"],
+    ["ab", "os", "md-pmr", "ge", "ru", "cy-nc", "so-sl", "xk", "eh"],
+    # Notorious cognitive / name-trap pairs & micro-regions
+    ["at", "au"],
+    ["si", "sk"],
+    ["ne", "ng"],
+    ["gm", "zm", "zw", "na"],
+    ["gn", "gw", "gq", "pg", "gy"],
+    ["cg", "cd"],
+    ["dm", "do"],
+    ["ir", "iq"],
+    ["se", "ch"],
+    ["mr", "mu"],
+    ["ml", "mw"],
+    ["py", "uy"],
+    ["lv", "lt", "ee"],
+    ["so", "so-sl", "dj", "er"],
+    ["cy", "cy-nc", "gr", "tr"],
+    ["kr", "kp"],
+    ["sd", "ss"],
+    ["cn", "tw", "hk", "mo"],
+    ["om", "ye", "bh", "qa", "kw", "ae"],
+    ["ag", "kn", "vc", "lc", "gd", "bb", "tt", "dm", "bs", "jm"],
+    ["mh", "fm", "pw", "nr", "ki", "tv", "ws", "to", "vu", "sb", "fj", "ck", "nu"],
+    ["kz", "kg", "tj", "tm", "uz"],
+    ["al", "me", "mk", "xk", "ba", "rs", "hr", "si"],
+    ["sealand", "liberland", "smom", "va", "mc", "ad", "sm", "li"],
+]
+
+def build_trap_peer_map() -> dict:
+    peers: dict[str, set[str]] = {}
+    for group in HARD_TRAP_GROUPS:
+        for a in group:
+            s = peers.setdefault(a, set())
+            for b in group:
+                if b != a:
+                    s.add(b)
+    return {k: sorted(v) for k, v in peers.items()}
+
+TRAP_PEER_MAP = build_trap_peer_map()
 
 # Sovereignty / independence start year on 1900-2026 timeline for countries born after 1900
 INDEPENDENCE_YEAR = {
@@ -1390,6 +1478,159 @@ def extract_svg_colors(filepath: str) -> list:
             found.add("blue")
     return sorted(found)
 
+def _normalize_svg_for_raster(svg_path: str, out_path: str) -> None:
+    with open(svg_path, "r", encoding="utf-8", errors="ignore") as f:
+        text = f.read()
+    m = re.search(r'<svg\b[^>]*>', text, re.IGNORECASE | re.DOTALL)
+    if not m:
+        shutil.copy(svg_path, out_path)
+        return
+    tag = m.group(0)
+    vb = re.search(r'viewBox\s*=\s*["\']([^"\']+)["\']', tag, re.IGNORECASE)
+    if vb:
+        vb_str = vb.group(1).strip()
+    else:
+        wm = re.search(r'\bwidth\s*=\s*["\']\s*([0-9.]+)', tag, re.IGNORECASE)
+        hm = re.search(r'\bheight\s*=\s*["\']\s*([0-9.]+)', tag, re.IGNORECASE)
+        vb_str = f"0 0 {wm.group(1)} {hm.group(1)}" if (wm and hm) else "0 0 900 600"
+    new_tag = re.sub(
+        r'\s+(?:width|height|viewBox|preserveAspectRatio)\s*=\s*["\'][^"\']*["\']',
+        '',
+        tag,
+        flags=re.IGNORECASE,
+    )
+    new_tag = new_tag[:-1] + f' viewBox="{vb_str}" width="100%" height="100%" preserveAspectRatio="none">'
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(text[:m.start()] + new_tag + text[m.end():])
+
+
+def _decode_png_rgb(path: str):
+    with open(path, "rb") as f:
+        data = f.read()
+    pos = 8
+    w = h = color_type = 0
+    idat = bytearray()
+    palette = None
+    while pos < len(data):
+        length = struct.unpack(">I", data[pos:pos + 4])[0]
+        ctype = data[pos + 4:pos + 8]
+        chunk = data[pos + 8:pos + 8 + length]
+        pos += 12 + length
+        if ctype == b"IHDR":
+            w, h, _, color_type, _, _, _ = struct.unpack(">IIBBBBB", chunk)
+        elif ctype == b"PLTE":
+            palette = [tuple(chunk[i:i + 3]) for i in range(0, len(chunk), 3)]
+        elif ctype == b"IDAT":
+            idat.extend(chunk)
+        elif ctype == b"IEND":
+            break
+    raw = zlib.decompress(bytes(idat))
+    bpp = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[color_type]
+    stride = w * bpp
+    recon = bytearray(h * stride)
+    src = 0
+    for y in range(h):
+        ftype = raw[src]
+        src += 1
+        rs = y * stride
+        ps = (y - 1) * stride
+        for x in range(stride):
+            v = raw[src]
+            src += 1
+            a = recon[rs + x - bpp] if x >= bpp else 0
+            b = recon[ps + x] if y > 0 else 0
+            c = recon[ps + x - bpp] if (y > 0 and x >= bpp) else 0
+            if ftype == 0:
+                val = v
+            elif ftype == 1:
+                val = (v + a) & 255
+            elif ftype == 2:
+                val = (v + b) & 255
+            elif ftype == 3:
+                val = (v + ((a + b) >> 1)) & 255
+            else:
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                val = (v + pr) & 255
+            recon[rs + x] = val
+    rgb = []
+    for y in range(h):
+        row = []
+        base = y * stride
+        for x in range(w):
+            i = base + x * bpp
+            if color_type in (2, 6):
+                row.append((recon[i], recon[i + 1], recon[i + 2]))
+            elif color_type in (0, 4):
+                g = recon[i]
+                row.append((g, g, g))
+            elif color_type == 3:
+                row.append(palette[recon[i]])
+        rgb.append(row)
+    return w, h, rgb
+
+
+def compute_svg_signatures(svg_rel_paths: list[str]) -> dict[str, str]:
+    """Rasterizes every SVG edge-to-edge into a quantized 9x6 RGB perceptual fingerprint (162 hex chars)."""
+    if not shutil.which("qlmanage"):
+        print("WARN: qlmanage not available; skipping SVG perceptual signature generation.")
+        return {}
+    tmp = tempfile.mkdtemp(prefix="flags_sig_")
+    sigs: dict[str, str] = {}
+    try:
+        by_sub: dict[str, list[str]] = {}
+        for rel in sorted(set(svg_rel_paths)):
+            sub = rel.split("/", 1)[0]
+            by_sub.setdefault(sub, []).append(rel)
+        for sub, rels in by_sub.items():
+            in_dir = os.path.join(tmp, f"in_{sub}")
+            out_dir = os.path.join(tmp, f"out_{sub}")
+            os.makedirs(in_dir, exist_ok=True)
+            os.makedirs(out_dir, exist_ok=True)
+            pairs = []
+            for rel in rels:
+                src = os.path.join(ROOT, "public", "flags", rel)
+                dst = os.path.join(in_dir, os.path.basename(rel))
+                _normalize_svg_for_raster(src, dst)
+                pairs.append((rel, dst))
+            for i in range(0, len(pairs), 80):
+                subprocess.run(
+                    ["qlmanage", "-t", "-s", "64", "-o", out_dir, *[p for _, p in pairs[i:i + 80]]],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    check=False,
+                )
+            for rel, _ in pairs:
+                png = os.path.join(out_dir, os.path.basename(rel) + ".png")
+                if not os.path.exists(png):
+                    continue
+                w, h, rgb = _decode_png_rgb(png)
+                hex_parts = []
+                for gy in range(6):
+                    py0 = int(gy * h / 6)
+                    py1 = max(py0 + 1, int((gy + 1) * h / 6))
+                    for gx in range(9):
+                        px0 = int(gx * w / 9)
+                        px1 = max(px0 + 1, int((gx + 1) * w / 9))
+                        sr = sg = sb = cnt = 0
+                        for py in range(py0, py1):
+                            for px in range(px0, px1):
+                                r, g, b = rgb[py][px]
+                                sr += r
+                                sg += g
+                                sb += b
+                                cnt += 1
+                        rq = (sr // cnt) >> 4
+                        gq = (sg // cnt) >> 4
+                        bq = (sb // cnt) >> 4
+                        hex_parts.append(f"{rq:x}{gq:x}{bq:x}")
+                sigs[rel] = "".join(hex_parts)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return sigs
+
+
 def main():
     with open(MLEDOZE_PATH, "r", encoding="utf-8") as f:
         mledoze = json.load(f)
@@ -1594,11 +1835,26 @@ def main():
 
     entities.sort(key=lambda e: e["nameEs"].lower())
 
+    # Attach curated trapPeers & compute perceptual 9x6 RGB fingerprints for every SVG in dataset
+    all_svgs = []
+    for e in entities:
+        peers = TRAP_PEER_MAP.get(e["id"])
+        if peers:
+            e["trapPeers"] = peers
+        for fl in e["flags"]:
+            all_svgs.append(fl["svg"])
+
+    svg_signatures = compute_svg_signatures(all_svgs)
+    assert len(svg_signatures) == len(set(all_svgs)), (
+        f"Signature mismatch: {len(svg_signatures)} vs {len(set(all_svgs))}"
+    )
+
     dataset = {
         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "minYear": MIN_YEAR,
         "maxYear": MAX_YEAR,
         "organizations": ORGANIZATIONS,
+        "svgSignatures": svg_signatures,
         "entities": entities,
     }
 

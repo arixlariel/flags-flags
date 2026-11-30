@@ -56,8 +56,10 @@ export interface FlagEntity {
   /** Existence range on the 1900–2026 timeline */
   existFrom: number;
   existTo: number | null;
-  /** Dominant flag visual cluster for "Modo Trampa" (visually similar flags) */
+  /** Dominant flag visual cluster for ultra-hard Clásico distractors */
   visualGroup: string;
+  /** Curated exact visual twins & notorious cognitive/name traps */
+  trapPeers?: string[];
   /** Main colors for similarity matching */
   colors: string[];
   /** Official modern aspect ratio string, e.g. "3:2", "1:1", "2:1" */
@@ -84,6 +86,8 @@ export interface Dataset {
   minYear: number;
   maxYear: number;
   organizations: OrganizationDef[];
+  /** Quantized 9x6 RGB perceptual fingerprints (162 hex chars) keyed by SVG relative path */
+  svgSignatures: Record<string, string>;
   entities: FlagEntity[];
 }
 
@@ -95,7 +99,7 @@ export interface ResolvedEntity {
   activeOrgs: string[];
 }
 
-export type QuizMode = 'multiple' | 'trap' | 'reverse' | 'typing';
+export type QuizMode = 'multiple' | 'reverse' | 'typing';
 
 export interface PlayerStats {
   totalAnswered: number;

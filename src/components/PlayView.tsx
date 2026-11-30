@@ -12,7 +12,6 @@ import {
   Lock,
   RefreshCw,
   RotateCcw,
-  ShieldAlert,
   Sparkles,
   Target,
   Unlock,
@@ -76,14 +75,8 @@ const MODE_CARDS: Array<{
     id: 'multiple',
     title: 'Clásico',
     desc: 'Adivina el estado que representa una bandera entre seis opciones',
-    icon: <ListChecks className="w-5 h-5" />,
-  },
-  {
-    id: 'trap',
-    title: 'Modo Trampa',
-    desc: 'Seis opciones con banderas gemelas o visualmente muy parecidas',
     badge: 'Difícil',
-    icon: <ShieldAlert className="w-5 h-5" />,
+    icon: <ListChecks className="w-5 h-5" />,
   },
   {
     id: 'reverse',
@@ -177,14 +170,14 @@ export const PlayView: React.FC<PlayViewProps> = ({
         const optCount = activeMode === 'reverse' ? 4 : 6;
         const optPool = fullPool.length >= optCount ? fullPool : pool;
         setOptions(
-          pickQuizOptions(targetItem, optPool, optCount, activeMode === 'trap', yearAllPool),
+          pickQuizOptions(targetItem, optPool, optCount, dataset.svgSignatures, yearAllPool),
         );
       } else {
         setOptions([]);
         setTimeout(() => inputRef.current?.focus(), 40);
       }
     },
-    [pool, yearAllPool],
+    [pool, yearAllPool, dataset.svgSignatures],
   );
 
   const startQuiz = useCallback(
@@ -262,7 +255,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
     setupRound(queue[nextIdx], pool, mode);
   }, [answered, index, queue, setupRound, pool, mode]);
 
-  // Keyboard shortcuts (1-6 for Clásico/Trampa, 1-4 for Inverso, Enter for next)
+  // Keyboard shortcuts (1-6 for Clásico, 1-4 for Inverso, Enter for next)
   useEffect(() => {
     if (phase !== 'playing') return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -327,7 +320,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
           <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-950 dark:text-white mb-4">
             Modo de juego
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {MODE_CARDS.map((card) => {
               const active = mode === card.id;
               return (
@@ -779,7 +772,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
   }
 
   // =========================================================================
-  // PLAYING ARENA (6 OPTIONS FOR CLÁSICO & TRAMPA!)
+  // PLAYING ARENA (6 ULTRA-HARD OPTIONS FOR CLÁSICO!)
   // =========================================================================
   if (!currentItem) return null;
 
@@ -834,7 +827,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-slate-950 dark:text-white mt-2">
               {currentItem.displayName}
             </h2>
-            {currentItem.entity.capitalEs && (
+            {answered && currentItem.entity.capitalEs && (
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
                 {CONTINENT_LABELS[currentItem.entity.continent]} · Capital: {currentItem.entity.capitalEs}
               </p>
@@ -845,9 +838,11 @@ export const PlayView: React.FC<PlayViewProps> = ({
             <span className="absolute top-3.5 left-4 font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500/80 dark:text-slate-500">
               #{String(index + 1).padStart(2, '0')}
             </span>
-            <span className="absolute top-3.5 right-4 font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500/80 dark:text-slate-500">
-              {currentItem.activeFlag.ratio || currentItem.entity.ratio}
-            </span>
+            {answered && (
+              <span className="absolute top-3.5 right-4 font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500/80 dark:text-slate-500">
+                {currentItem.activeFlag.ratio || currentItem.entity.ratio}
+              </span>
+            )}
             <FlagFrame
               svg={currentItem.activeFlag.svg}
               alt="Bandera por adivinar"
@@ -858,8 +853,8 @@ export const PlayView: React.FC<PlayViewProps> = ({
         )}
 
         <div className="p-5 sm:p-6">
-          {/* 6 Options Grid for Clásico & Modo Trampa */}
-          {(mode === 'multiple' || mode === 'trap') && (
+          {/* 6 Options Grid for Clásico (ultra-hard perceptual & twin distractors) */}
+          {mode === 'multiple' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
               {options.map((opt, i) => {
                 const isTarget = opt.entity.id === currentItem.entity.id;
@@ -875,7 +870,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
                       'border-rose-600 dark:border-rose-400 bg-rose-500/12 text-rose-950 dark:text-rose-200';
                   } else {
                     style =
-                      'border-slate-900/5 dark:border-white/5 opacity-40 text-slate-500 dark:text-slate-400';
+                      'border-slate-900/8 dark:border-white/8 opacity-75 text-slate-600 dark:text-slate-300';
                   }
                 }
                 return (
@@ -889,6 +884,14 @@ export const PlayView: React.FC<PlayViewProps> = ({
                     <span className="w-6 h-6 rounded-lg bg-white dark:bg-slate-900/80 border border-slate-900/12 dark:border-white/12 font-mono text-xs flex items-center justify-center shrink-0 text-slate-500 dark:text-slate-400">
                       {i + 1}
                     </span>
+                    {answered && (
+                      <img
+                        src={flagUrl(opt.activeFlag.svg)}
+                        alt=""
+                        aria-hidden="true"
+                        className="w-7 h-5 object-contain rounded-[3px] ring-1 ring-slate-900/15 dark:ring-white/15 bg-white/80 dark:bg-slate-900/80 shrink-0"
+                      />
+                    )}
                     <span className="flex-1 leading-snug">{opt.displayName}</span>
                     {answered && isTarget && (
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
