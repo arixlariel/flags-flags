@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Clock, Globe2, History, Lock, Search, Sparkles, X } from 'lucide-react';
+import { Clock, Globe2, History, Search, Sparkles, X } from 'lucide-react';
 import type {
   ContinentId,
   Dataset,
@@ -7,7 +7,6 @@ import type {
   FlagEra,
   OrganizationDef,
   ResolvedEntity,
-  SovereigntyScope,
 } from '../types';
 import {
   CONTINENTS,
@@ -24,8 +23,6 @@ interface MuseumViewProps {
   activeOrgs: Array<OrganizationDef & { memberCount: number }>;
   continent: ContinentId;
   onChangeContinent: (c: ContinentId) => void;
-  scope: SovereigntyScope;
-  onChangeScope: (s: SovereigntyScope) => void;
   organizationId: string | null;
   onChangeOrganization: (orgId: string | null) => void;
   inspectedEntityId: string | null;
@@ -40,8 +37,6 @@ export const MuseumView: React.FC<MuseumViewProps> = ({
   activeOrgs,
   continent,
   onChangeContinent,
-  scope,
-  onChangeScope,
   organizationId,
   onChangeOrganization,
   inspectedEntityId,
@@ -51,7 +46,7 @@ export const MuseumView: React.FC<MuseumViewProps> = ({
   const [search, setSearch] = useState('');
   const [onlyMultiFlag, setOnlyMultiFlag] = useState(false);
 
-  const orgsLocked = continent !== 'all';
+  const isNonUnOrgSelected = Boolean(organizationId && organizationId !== 'un');
 
   const orgMap = useMemo(() => {
     const m = new Map<string, OrganizationDef>();
@@ -86,11 +81,11 @@ export const MuseumView: React.FC<MuseumViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Search & Scope Card */}
-      <section className="atelier-card rounded-2xl p-6 sm:p-8 space-y-5">
+      {/* Unified Search + Continente + Organizaciones Card */}
+      <section className="atelier-card rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
-            Museo &amp; Alcance
+            Museo Histórico
           </h2>
           <span className="font-mono text-sm sm:text-base font-bold text-slate-500 dark:text-slate-400">
             {filtered.length} {filtered.length === 1 ? 'bandera' : 'banderas'}
@@ -132,117 +127,76 @@ export const MuseumView: React.FC<MuseumViewProps> = ({
           </button>
         </div>
 
-        {/* Scope (ONU vs Completo) + Continents */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              onChangeOrganization(null);
-              onChangeScope('un');
-            }}
-            className={`px-4 py-2 rounded-xl text-sm font-bold border transition-all ${
-              !organizationId && scope === 'un'
-                ? 'bg-blue-600 text-white border-transparent shadow-sm'
-                : 'bg-slate-900/[0.03] dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border-slate-900/10 dark:border-white/10'
-            }`}
-          >
-            ONU
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onChangeOrganization(null);
-              onChangeScope('all');
-            }}
-            className={`px-4 py-2 rounded-xl text-sm font-bold border transition-all ${
-              !organizationId && scope === 'all'
-                ? 'bg-blue-600 text-white border-transparent shadow-sm'
-                : 'bg-slate-900/[0.03] dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border-slate-900/10 dark:border-white/10'
-            }`}
-          >
-            Completo
-          </button>
-
-          <span className="h-5 w-px bg-slate-900/15 dark:bg-white/15 mx-1 hidden sm:inline-block" />
-
-          {CONTINENTS.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => onChangeContinent(c.id)}
-              className={`px-4 py-2 rounded-xl text-sm font-bold border transition-all ${
-                continent === c.id
-                  ? 'bg-slate-950 dark:bg-white text-white dark:text-slate-950 border-transparent shadow-sm'
-                  : 'bg-slate-900/[0.03] dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border-slate-900/10 dark:border-white/10 hover:border-slate-900/30 dark:hover:border-white/30'
-              }`}
-            >
-              {c.label}
-            </button>
-          ))}
+        {/* Continente */}
+        <div className="pt-5 border-t border-slate-900/8 dark:border-white/8">
+          <div className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+            Continente
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {CONTINENTS.map((c) => {
+              const active = !isNonUnOrgSelected && continent === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => onChangeContinent(c.id)}
+                  className={`px-4 py-2 rounded-xl text-sm font-bold border transition-all ${
+                    active
+                      ? 'bg-slate-950 dark:bg-white text-white dark:text-slate-950 border-transparent shadow-sm'
+                      : 'bg-slate-900/[0.03] dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border-slate-900/10 dark:border-white/10 hover:border-slate-900/30 dark:hover:border-white/30'
+                  }`}
+                >
+                  {c.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </section>
 
-      {/* Separate Organizations Card in Museum */}
-      <section className="atelier-card rounded-2xl p-6 sm:p-7 space-y-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <h3 className="font-display text-lg sm:text-xl font-bold text-slate-950 dark:text-white">
+        {/* Organizaciones directly below inside the same card */}
+        <div className="pt-5 border-t border-slate-900/8 dark:border-white/8 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Organizaciones
-            </h3>
-            {orgsLocked && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500/12 text-amber-800 dark:text-amber-300 ring-1 ring-amber-500/25">
-                <Lock className="w-3.5 h-3.5" />
-                <span>Solo con «Todo el mundo»</span>
-              </span>
+            </div>
+            {organizationId && (
+              <button
+                type="button"
+                onClick={() => onChangeOrganization(null)}
+                className="text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline"
+              >
+                Quitar filtro de organización
+              </button>
             )}
           </div>
-          {orgsLocked && (
-            <button
-              type="button"
-              onClick={() => onChangeContinent('all')}
-              className="text-sm font-bold text-[#E11D48] dark:text-[#FB7185] hover:underline"
-            >
-              Desbloquear →
-            </button>
-          )}
-        </div>
 
-        <div
-          className={`flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 ${
-            orgsLocked ? 'opacity-45' : ''
-          }`}
-        >
-          {activeOrgs.map((org) => {
-            const active = !orgsLocked && organizationId === org.id;
-            const isHist = org.category === 'historical';
-            return (
-              <button
-                key={org.id}
-                type="button"
-                disabled={orgsLocked}
-                onClick={() => onChangeOrganization(active ? null : org.id)}
-                className={`shrink-0 px-3.5 py-2 rounded-xl text-sm font-bold border transition-all inline-flex items-center gap-2 ${
-                  orgsLocked
-                    ? 'cursor-not-allowed bg-slate-900/[0.03] dark:bg-white/[0.03] text-slate-500 border-slate-900/10 dark:border-white/10'
-                    : active
+          <div className="flex flex-wrap items-center gap-2">
+            {activeOrgs.map((org) => {
+              const active = organizationId === org.id;
+              const isHist = org.category === 'historical';
+              return (
+                <button
+                  key={org.id}
+                  type="button"
+                  onClick={() => onChangeOrganization(active ? null : org.id)}
+                  title={org.description}
+                  className={`px-3.5 py-2 rounded-xl text-sm font-bold border transition-all inline-flex items-center gap-2 ${
+                    active
                       ? isHist
-                        ? 'bg-amber-500 text-slate-950 border-transparent'
-                        : 'bg-[#E11D48] text-white border-transparent'
+                        ? 'bg-amber-500 text-slate-950 border-transparent shadow-sm'
+                        : 'bg-[#E11D48] text-white border-transparent shadow-sm'
                       : isHist
-                        ? 'bg-amber-500/10 text-amber-900 dark:text-amber-300 border-amber-500/25'
-                        : 'bg-slate-900/[0.03] dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border-slate-900/10 dark:border-white/10'
-                }`}
-              >
-                {orgsLocked ? (
-                  <Lock className="w-3.5 h-3.5 opacity-60" />
-                ) : (
-                  isHist && <Sparkles className="w-3.5 h-3.5" />
-                )}
-                <span>{org.shortEs}</span>
-                <span className="font-mono text-xs opacity-70">{org.memberCount}</span>
-              </button>
-            );
-          })}
+                        ? 'bg-amber-500/10 text-amber-900 dark:text-amber-300 border-amber-500/25 hover:border-amber-500'
+                        : 'bg-slate-900/[0.03] dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border-slate-900/10 dark:border-white/10 hover:border-[#E11D48]/60'
+                  }`}
+                >
+                  {isHist && <Sparkles className="w-3.5 h-3.5" />}
+                  <span>{org.shortEs}</span>
+                  <span className="font-mono text-xs opacity-70">{org.memberCount}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 

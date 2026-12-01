@@ -6,9 +6,9 @@ Aplicación web interactiva de vexilología e historia alojada en **GitHub Pages
 
 - **100% SVG vectoriales en proporción oficial real**: `255` banderas modernas actualizadas (incluyendo Siria 2024, Kirguistán 2023, Honduras 2022) + `116` banderas históricas reales + `8` banderas adicionales (Soberana Orden Militar de Malta, Estados de reconocimiento limitado y micronaciones).
 - **Línea temporal interactiva (`1900–2026`)**: viaja a cualquier año exacto y el sistema filtra automáticamente los estados existentes, la bandera que ondeaban ese año y las organizaciones activas.
-- **Alcance basado en el espectro de soberanía**:
-  - **ONU (`199` hoy)**: 193 Estados miembros + 2 observadores (Vaticano y Palestina) + 2 Estados en libre asociación (Islas Cook y Niue) + Antártida + Soberana Orden Militar de Malta.
-  - **Completo (`261` hoy)**: añade Estados con reconocimiento limitado o *de facto* (Kosovo, Sáhara Occidental/RASD, Taiwán, Abjasia, Osetia del Sur, Chipre del Norte, Somalilandia, Transnistria), países constituyentes (Escocia, Gales, Inglaterra…), territorios no soberanos y micronaciones (Sealand, Liberland).
+- **Filtro unificado de Continente y Organizaciones**:
+  - Selecciona por **Continente** (*Todo el mundo* con `261` banderas actuales, *Europa*, *América*, *Asia*, *África*, *Oceanía* o *Antártida*) o por **Organización** (*UE*, *OTAN*, *ASEAN*, *Liga Árabe*, *URSS*…).
+  - Excepción inteligente de **ONU (`199` hoy)**: el filtro `ONU` (193 miembros + Vaticano y Palestina + Islas Cook y Niue + Antártida + Soberana Orden Militar de Malta) se puede combinar libremente con cualquier continente.
 - **3 modalidades de Quiz** con duración **Blitz (`15`)**, **Estándar (`40`)** y **Completo (`Todas`)**:
   - **Clásico**: adivina el estado que representa una bandera entre **6 opciones** seleccionadas mediante un motor perceptual SVG (comparación directa, espejo horizontal/vertical, rotación, transposición, cantón e histograma cromático de la bandera exacta de ese año) + grafo de banderas gemelas y trampas de nombre (atajos `1–6` y `Enter`).
   - **Inverso**: adivina la bandera que representa un estado entre **6 opciones** aplicando exactamente los mismos mecanismos de similitud perceptual y trampas.

@@ -6,7 +6,6 @@ import type {
   LegalStatus,
   OrganizationDef,
   ResolvedEntity,
-  SovereigntyScope,
 } from '../types';
 
 export const LEGAL_STATUS_LABELS: Record<LegalStatus, string> = {
@@ -96,24 +95,32 @@ export function getActiveOrgsForEntity(entity: FlagEntity, year: number): string
 export function getActiveOrganizationsForYear(
   dataset: Dataset,
   year: number,
+  continent: ContinentId = 'all',
 ): Array<OrganizationDef & { memberCount: number }> {
-  const counts = new Map<string, number>();
+  const globalCounts = new Map<string, number>();
+  const continentUnCount = { value: 0 };
 
   for (const entity of dataset.entities) {
     if (!isWithinRange(year, entity.existFrom, entity.existTo)) continue;
     if (!getFlagForYear(entity, year)) continue;
     for (const m of entity.memberships) {
       if (isWithinRange(year, m.from, m.to)) {
-        counts.set(m.org, (counts.get(m.org) || 0) + 1);
+        globalCounts.set(m.org, (globalCounts.get(m.org) || 0) + 1);
+        if (m.org === 'un' && (continent === 'all' || entity.continent === continent)) {
+          continentUnCount.value += 1;
+        }
       }
     }
   }
 
   return dataset.organizations
-    .filter((org) => isWithinRange(year, org.from, org.to) && (counts.get(org.id) || 0) >= 2)
+    .filter((org) => isWithinRange(year, org.from, org.to) && (globalCounts.get(org.id) || 0) >= 2)
     .map((org) => ({
       ...org,
-      memberCount: counts.get(org.id) || 0,
+      memberCount:
+        org.id === 'un' && continent !== 'all'
+          ? continentUnCount.value
+          : globalCounts.get(org.id) || 0,
     }));
 }
 
@@ -123,10 +130,9 @@ export function getResolvedEntitiesForYear(
   filters: {
     continent?: ContinentId;
     organizationId?: string | null;
-    scope?: SovereigntyScope;
   } = {},
 ): ResolvedEntity[] {
-  const { continent = 'all', organizationId = null, scope = 'un' } = filters;
+  const { continent = 'all', organizationId = null } = filters;
   const results: ResolvedEntity[] = [];
 
   for (const entity of dataset.entities) {
@@ -138,11 +144,8 @@ export function getResolvedEntitiesForYear(
 
     const activeOrgs = getActiveOrgsForEntity(entity, year);
 
-    if (organizationId) {
-      if (!activeOrgs.includes(organizationId)) continue;
-    } else if (scope === 'un') {
-      // Muestra únicamente estados soberanos (195 ONU + observadores hoy; imperios/estados soberanos en épocas anteriores)
-      if (!entity.unScope) continue;
+    if (organizationId && !activeOrgs.includes(organizationId)) {
+      continue;
     }
 
     results.push({

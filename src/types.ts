@@ -1,7 +1,5 @@
 export type ContinentId = 'all' | 'europe' | 'americas' | 'asia' | 'africa' | 'oceania' | 'antarctica';
 
-export type SovereigntyScope = 'un' | 'all';
-
 export interface FlagEra {
   /** Relative path under public/flags/, e.g. "iso/es.svg" or "hist/es-1931.svg" */
   svg: string;

@@ -3,7 +3,6 @@ import {
   ArrowRight,
   CheckCircle2,
   Eye,
-  Flame,
   Globe2,
   HelpCircle,
   Layers,
@@ -15,7 +14,6 @@ import {
   Target,
   Timer,
   Trophy,
-  Unlock,
   XCircle,
   Zap,
 } from 'lucide-react';
@@ -26,7 +24,6 @@ import type {
   PlayerStats,
   QuizMode,
   ResolvedEntity,
-  SovereigntyScope,
 } from '../types';
 import {
   CONTINENTS,
@@ -40,6 +37,7 @@ import {
   shuffle,
 } from '../lib/timelineEngine';
 import { FlagFrame } from './FlagFrame';
+import { StreakFlame } from './StreakFlame';
 
 interface PlayViewProps {
   dataset: Dataset;
@@ -49,8 +47,6 @@ interface PlayViewProps {
   activeOrgs: Array<OrganizationDef & { memberCount: number }>;
   continent: ContinentId;
   onChangeContinent: (c: ContinentId) => void;
-  scope: SovereigntyScope;
-  onChangeScope: (s: SovereigntyScope) => void;
   organizationId: string | null;
   onChangeOrganization: (orgId: string | null) => void;
   onRecordAnswer: (entityId: string, correct: boolean) => void;
@@ -102,8 +98,6 @@ export const PlayView: React.FC<PlayViewProps> = ({
   activeOrgs,
   continent,
   onChangeContinent,
-  scope,
-  onChangeScope,
   organizationId,
   onChangeOrganization,
   onRecordAnswer,
@@ -143,7 +137,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
   }, [dataset.organizations]);
 
   const currentItem = queue[index] || null;
-  const orgsLocked = continent !== 'all';
+  const isNonUnOrgSelected = Boolean(organizationId && organizationId !== 'un');
 
   const targetQuestionCount = useMemo(() => {
     if (lengthMode === 'blitz') return Math.min(15, pool.length);
@@ -418,91 +412,24 @@ export const PlayView: React.FC<PlayViewProps> = ({
           </div>
         </section>
 
-        {/* CARD 2: Alcance */}
+        {/* CARD 2: Continente + Organizaciones (en un único recuadro: o continente o organización, salvo ONU) */}
         <section className="atelier-card rounded-2xl p-6 sm:p-8 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
-              Alcance
-            </h2>
-            <span className="font-mono text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
-              {scope === 'un' ? 'Estándar ONU' : 'Catálogo Completo'} ·{' '}
-              {CONTINENTS.find((c) => c.id === continent)?.label}
-            </span>
-          </div>
-
-          {/* Scope Selector: ONU vs Completo */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <button
-              type="button"
-              onClick={() => {
-                onChangeOrganization(null);
-                onChangeScope('un');
-              }}
-              className={`text-left p-5 sm:p-6 rounded-2xl border transition-all ${
-                !organizationId && scope === 'un'
-                  ? 'border-blue-600 dark:border-blue-400 bg-blue-600/[0.08] dark:bg-blue-500/15 ring-1 ring-blue-600/25'
-                  : 'border-slate-900/10 dark:border-white/10 bg-slate-900/[0.02] dark:bg-white/[0.025] hover:border-blue-500/40'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-display font-bold text-lg sm:text-xl text-slate-950 dark:text-white">
-                  ONU
-                </span>
-                <span
-                  className={`font-mono text-xs sm:text-sm font-bold px-3 py-1 rounded-lg ${
-                    !organizationId && scope === 'un'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-slate-900/[0.06] dark:bg-white/10 text-slate-700 dark:text-slate-300'
-                  }`}
-                >
-                  199 hoy
-                </span>
-              </div>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-                Estados soberanos con reconocimiento generalizado (193 miembros, Vaticano, Palestina, Islas Cook y Niue), más la Antártida y la Soberana Orden Militar de Malta.
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                onChangeOrganization(null);
-                onChangeScope('all');
-              }}
-              className={`text-left p-5 sm:p-6 rounded-2xl border transition-all ${
-                !organizationId && scope === 'all'
-                  ? 'border-blue-600 dark:border-blue-400 bg-blue-600/[0.08] dark:bg-blue-500/15 ring-1 ring-blue-600/25'
-                  : 'border-slate-900/10 dark:border-white/10 bg-slate-900/[0.02] dark:bg-white/[0.025] hover:border-blue-500/40'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-display font-bold text-lg sm:text-xl text-slate-950 dark:text-white">
-                  Completo
-                </span>
-                <span
-                  className={`font-mono text-xs sm:text-sm font-bold px-3 py-1 rounded-lg ${
-                    !organizationId && scope === 'all'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-slate-900/[0.06] dark:bg-white/10 text-slate-700 dark:text-slate-300'
-                  }`}
-                >
-                  261 hoy
-                </span>
-              </div>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-                Todo lo anterior más Estados de reconocimiento limitado (Kosovo, Taiwán, Somalilandia, Abjasia…), países constituyentes, territorios no soberanos y micronaciones.
-              </p>
-            </button>
-          </div>
-
-          {/* Continents */}
-          <div className="pt-5 border-t border-slate-900/8 dark:border-white/8">
-            <div className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-              Continente
+          {/* Top Subsection: Continente */}
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
+                Continente
+              </h2>
+              <span className="font-mono text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+                {isNonUnOrgSelected
+                  ? orgMap.get(organizationId!)?.nameEs || organizationId
+                  : `${CONTINENTS.find((c) => c.id === continent)?.label}${organizationId === 'un' ? ' · ONU' : ''}`}
+              </span>
             </div>
+
             <div className="flex flex-wrap gap-2.5">
               {CONTINENTS.map((c) => {
-                const active = continent === c.id;
+                const active = !isNonUnOrgSelected && continent === c.id;
                 return (
                   <button
                     key={c.id}
@@ -520,111 +447,81 @@ export const PlayView: React.FC<PlayViewProps> = ({
               })}
             </div>
           </div>
-        </section>
 
-        {/* CARD 3: Organizaciones */}
-        <section className="atelier-card rounded-2xl p-6 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <div className="flex items-center gap-3 flex-wrap">
+          {/* Bottom Subsection: Organizaciones */}
+          <div className="pt-6 border-t border-slate-900/8 dark:border-white/8">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
                 Organizaciones
               </h2>
-              {orgsLocked ? (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500/12 text-amber-800 dark:text-amber-300 ring-1 ring-amber-500/30">
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>Solo con «Todo el mundo»</span>
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 ring-1 ring-emerald-500/25">
-                  <Unlock className="w-3.5 h-3.5" />
-                  <span>Desbloqueadas en {year}</span>
-                </span>
+              {organizationId && (
+                <button
+                  type="button"
+                  onClick={() => onChangeOrganization(null)}
+                  className="text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                >
+                  Quitar filtro de organización
+                </button>
               )}
             </div>
 
-            {orgsLocked ? (
-              <button
-                type="button"
-                onClick={() => onChangeContinent('all')}
-                className="text-sm font-bold text-[#E11D48] dark:text-[#FB7185] hover:underline"
-              >
-                Cambiar a Todo el mundo para desbloquear →
-              </button>
-            ) : organizationId ? (
-              <button
-                type="button"
-                onClick={() => onChangeOrganization(null)}
-                className="text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline"
-              >
-                Quitar filtro de organización
-              </button>
-            ) : null}
-          </div>
-
-          <div className={`space-y-4 transition-opacity ${orgsLocked ? 'opacity-45 select-none' : 'opacity-100'}`}>
-            {historicalOrgs.length > 0 && (
-              <div>
-                <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-400 mb-2.5">
-                  <Sparkles className="w-4 h-4" />
-                  <span>Históricas activas en {year}</span>
-                </div>
-                <div className="flex flex-wrap gap-2.5">
-                  {historicalOrgs.map((org) => {
-                    const active = !orgsLocked && organizationId === org.id;
-                    return (
-                      <button
-                        key={org.id}
-                        type="button"
-                        disabled={orgsLocked}
-                        onClick={() => onChangeOrganization(active ? null : org.id)}
-                        title={orgsLocked ? 'Selecciona «Todo el mundo» en Alcance para desbloquear' : org.description}
-                        className={`px-3.5 py-2 rounded-xl text-sm font-bold border transition-all inline-flex items-center gap-2 ${
-                          orgsLocked
-                            ? 'cursor-not-allowed bg-amber-500/5 text-amber-900/70 dark:text-amber-300/70 border-amber-500/20'
-                            : active
+            <div className="space-y-4">
+              {historicalOrgs.length > 0 && (
+                <div>
+                  <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-400 mb-2.5">
+                    <Sparkles className="w-4 h-4" />
+                    <span>Históricas activas en {year}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2.5">
+                    {historicalOrgs.map((org) => {
+                      const active = organizationId === org.id;
+                      return (
+                        <button
+                          key={org.id}
+                          type="button"
+                          onClick={() => onChangeOrganization(active ? null : org.id)}
+                          title={org.description}
+                          className={`px-3.5 py-2 rounded-xl text-sm font-bold border transition-all inline-flex items-center gap-2 ${
+                            active
                               ? 'bg-amber-500 text-slate-950 border-transparent shadow-sm'
                               : 'bg-amber-500/10 text-amber-900 dark:text-amber-300 border-amber-500/25 hover:border-amber-500'
-                        }`}
-                      >
-                        {orgsLocked && <Lock className="w-3.5 h-3.5 opacity-70" />}
-                        <span>{org.shortEs}</span>
-                        <span className="font-mono text-xs opacity-75">{org.memberCount}</span>
-                      </button>
-                    );
-                  })}
+                          }`}
+                        >
+                          <span>{org.shortEs}</span>
+                          <span className="font-mono text-xs opacity-75">{org.memberCount}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            <div className="flex flex-wrap gap-2.5">
-              {regularOrgs.map((org) => {
-                const active = !orgsLocked && organizationId === org.id;
-                return (
-                  <button
-                    key={org.id}
-                    type="button"
-                    disabled={orgsLocked}
-                    onClick={() => onChangeOrganization(active ? null : org.id)}
-                    title={orgsLocked ? 'Selecciona «Todo el mundo» en Alcance para desbloquear' : org.description}
-                    className={`px-3.5 py-2 rounded-xl text-sm font-bold border transition-all inline-flex items-center gap-2 ${
-                      orgsLocked
-                        ? 'cursor-not-allowed bg-slate-900/[0.03] dark:bg-white/[0.03] text-slate-500 border-slate-900/10 dark:border-white/10'
-                        : active
+              <div className="flex flex-wrap gap-2.5">
+                {regularOrgs.map((org) => {
+                  const active = organizationId === org.id;
+                  return (
+                    <button
+                      key={org.id}
+                      type="button"
+                      onClick={() => onChangeOrganization(active ? null : org.id)}
+                      title={org.description}
+                      className={`px-3.5 py-2 rounded-xl text-sm font-bold border transition-all inline-flex items-center gap-2 ${
+                        active
                           ? 'bg-[#E11D48] text-white border-transparent shadow-sm'
                           : 'bg-slate-900/[0.03] dark:bg-white/[0.04] text-slate-800 dark:text-slate-200 border-slate-900/10 dark:border-white/10 hover:border-[#E11D48]/60'
-                    }`}
-                  >
-                    {orgsLocked && <Lock className="w-3.5 h-3.5 opacity-60" />}
-                    <span>{org.shortEs}</span>
-                    <span className="font-mono text-xs opacity-70">{org.memberCount}</span>
-                  </button>
-                );
-              })}
+                      }`}
+                    >
+                      <span>{org.shortEs}</span>
+                      <span className="font-mono text-xs opacity-70">{org.memberCount}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* CARD 4: Duración del test */}
+        {/* CARD 3: Duración del test */}
         <section className="atelier-card rounded-2xl p-6 sm:p-8">
           <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-950 dark:text-white mb-5">
             Duración del test
@@ -701,9 +598,9 @@ export const PlayView: React.FC<PlayViewProps> = ({
             </div>
             <p className="text-sm sm:text-base text-slate-300 mt-1">
               {MODE_CARDS.find((m) => m.id === mode)?.title} ·{' '}
-              {organizationId
-                ? orgMap.get(organizationId)?.shortEs || organizationId
-                : `${scope === 'un' ? 'ONU' : 'Completo'} · ${CONTINENTS.find((c) => c.id === continent)?.label}`}
+              {isNonUnOrgSelected
+                ? orgMap.get(organizationId!)?.shortEs || organizationId
+                : `${CONTINENTS.find((c) => c.id === continent)?.label}${organizationId === 'un' ? ' · ONU' : ''}`}
             </p>
           </div>
           <button
@@ -888,22 +785,8 @@ export const PlayView: React.FC<PlayViewProps> = ({
             {String(index + 1).padStart(2, '0')} / {String(queue.length).padStart(2, '0')}
           </span>
 
-          {/* 2. Racha (always visible starting at 0, icon never disappears) */}
-          <span
-            title="Racha actual"
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-colors ${
-              streak > 0
-                ? 'bg-amber-500/18 text-amber-800 dark:text-amber-300 ring-1 ring-amber-500/35'
-                : 'bg-slate-900/[0.06] dark:bg-white/[0.08] text-slate-700 dark:text-slate-300 ring-1 ring-slate-900/10 dark:ring-white/10'
-            }`}
-          >
-            <Flame
-              className={`w-4 h-4 shrink-0 ${
-                streak > 0 ? 'text-amber-500 dark:text-amber-400' : 'text-amber-500/75 dark:text-amber-400/70'
-              }`}
-            />
-            <span>{streak}</span>
-          </span>
+          {/* 2. Racha (animated flame scaling with streak / totalQuestions, starts at 0, never disappears) */}
+          <StreakFlame streak={streak} totalQuestions={queue.length} />
 
           {/* 3. Año */}
           <span className="px-3 py-1.5 rounded-xl bg-slate-950 dark:bg-white/10 text-white">
@@ -1101,29 +984,20 @@ export const PlayView: React.FC<PlayViewProps> = ({
             </div>
           )}
 
-          {/* Competitivo Mode: Blind Manual Input + 0.01s Precision Timer + Hint Penalties */}
+          {/* Competitivo Mode: Blind Manual Input + Whole-Second Display Timer + Precision Scoring */}
           {mode === 'typing' && (() => {
-            const livePreview = scoreCompetitiveAnswer(liveElapsedMs, hintLevel, false);
             const runningCompTotal = logs.reduce((s, l) => s + (l.comp?.points ?? 0), 0);
             const canRevealAnswer = hintLevel >= 3;
+            const displaySeconds = Math.floor(liveElapsedMs / 1000);
 
             return (
               <div className="space-y-4">
-                {/* Live Competitive Telemetry Strip */}
+                {/* Live Competitive Telemetry Strip (upward whole-second stopwatch + cumulative score, NO dropping points) */}
                 <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-900/[0.035] dark:bg-white/[0.04] border border-slate-900/10 dark:border-white/10">
-                  <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
-                    <span className="inline-flex items-center gap-2 font-mono text-base sm:text-lg font-extrabold tabular-nums text-slate-950 dark:text-white">
-                      <Timer className="w-5 h-5 text-[#E11D48] dark:text-[#FB7185]" />
-                      <span>{(liveElapsedMs / 1000).toFixed(2)}s</span>
-                    </span>
-
-                    {!answered && (
-                      <span className="font-mono text-xs sm:text-sm font-bold tabular-nums px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 ring-1 ring-emerald-500/30">
-                        Valor actual: {livePreview.points} pts
-                        {hintLevel > 0 ? ` (-${livePreview.hintPenaltyPct}%)` : ''}
-                      </span>
-                    )}
-                  </div>
+                  <span className="inline-flex items-center gap-2 font-mono text-base sm:text-lg font-extrabold tabular-nums text-slate-950 dark:text-white">
+                    <Timer className="w-5 h-5 text-[#E11D48] dark:text-[#FB7185]" />
+                    <span>{displaySeconds}s</span>
+                  </span>
 
                   <span className="inline-flex items-center gap-1.5 font-mono text-xs sm:text-sm font-extrabold tabular-nums px-3 py-1 rounded-lg bg-slate-950 dark:bg-white/10 text-white">
                     <Trophy className="w-4 h-4 text-amber-400" />
@@ -1184,12 +1058,12 @@ export const PlayView: React.FC<PlayViewProps> = ({
                       <HelpCircle className="w-4 h-4" />
                       <span>
                         {hintLevel === 0
-                          ? 'Pedir pista 1/3 (-25%)'
+                          ? 'Pedir pista 1/3'
                           : hintLevel === 1
-                            ? 'Pedir pista 2/3 (-50%)'
+                            ? 'Pedir pista 2/3'
                             : hintLevel === 2
-                              ? 'Pedir pista 3/3 (-75%)'
-                              : '3/3 pistas usadas (-75%)'}
+                              ? 'Pedir pista 3/3'
+                              : 'Pistas agotadas'}
                       </span>
                     </button>
 
@@ -1209,11 +1083,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
                       }`}
                     >
                       {canRevealAnswer ? <Eye className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
-                      <span>
-                        {canRevealAnswer
-                          ? 'Mostrar respuesta (0 pts)'
-                          : 'Mostrar respuesta (gasta las 3 pistas)'}
-                      </span>
+                      <span>Mostrar respuesta</span>
                     </button>
                   </div>
                 )}
@@ -1221,18 +1091,18 @@ export const PlayView: React.FC<PlayViewProps> = ({
                 {hintLevel > 0 && !answered && (
                   <div className="rounded-2xl bg-amber-500/10 border border-amber-500/25 p-4 space-y-1.5 text-sm text-amber-950 dark:text-amber-200">
                     <div>
-                      <strong>Pista 1 (-25%):</strong> {CONTINENT_LABELS[currentItem.entity.continent]}
+                      <strong>Pista 1:</strong> {CONTINENT_LABELS[currentItem.entity.continent]}
                       {activeOrgNames.length > 0 ? ` · Organizaciones: ${activeOrgNames.join(', ')}` : ''}
                     </div>
                     {hintLevel >= 2 && (
                       <div>
-                        <strong>Pista 2 (-50%):</strong> Capital: {currentItem.entity.capitalEs || 'Sin capital oficial'} ·
+                        <strong>Pista 2:</strong> Capital: {currentItem.entity.capitalEs || 'Sin capital oficial'} ·
                         Bandera adoptada en {currentItem.activeFlag.from}
                       </div>
                     )}
                     {hintLevel >= 3 && (
                       <div className="font-mono tracking-widest text-base pt-1">
-                        <strong>Pista 3 (-75%):</strong> {buildLetterMask(currentItem.displayName)}
+                        <strong>Pista 3:</strong> {buildLetterMask(currentItem.displayName)}
                       </div>
                     )}
                   </div>

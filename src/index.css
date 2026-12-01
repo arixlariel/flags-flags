@@ -127,3 +127,71 @@ input[type='range'].timeline-slider::-moz-range-thumb {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Living multi-layer streak flame animations */
+@keyframes streakFlameDance {
+  0%, 100% {
+    transform: scaleY(1) scaleX(1) skewX(0deg);
+  }
+  25% {
+    transform: scaleY(1.09) scaleX(0.94) skewX(-3.5deg);
+  }
+  50% {
+    transform: scaleY(0.95) scaleX(1.06) skewX(2.5deg);
+  }
+  75% {
+    transform: scaleY(1.12) scaleX(0.95) skewX(3.5deg);
+  }
+}
+
+@keyframes streakCorePulse {
+  0%, 100% {
+    transform: scale(1) translateY(0);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.14) translateY(-0.6px);
+    opacity: 1;
+  }
+}
+
+@keyframes streakSparkRise {
+  0% {
+    transform: translateY(2px) scale(0.7);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-4.5px) scale(0.25);
+    opacity: 0;
+  }
+}
+
+.streak-flame-outer {
+  transform-origin: 50% 88%;
+  animation: streakFlameDance var(--flame-dur, 1.2s) ease-in-out infinite;
+}
+
+.streak-flame-mid {
+  transform-origin: 50% 88%;
+  animation: streakFlameDance calc(var(--flame-dur, 1.2s) * 0.78) ease-in-out infinite reverse;
+}
+
+.streak-flame-core {
+  transform-origin: 50% 85%;
+  animation: streakCorePulse calc(var(--flame-dur, 1.2s) * 0.62) ease-in-out infinite;
+}
+
+.streak-spark-a {
+  animation: streakSparkRise calc(var(--flame-dur, 0.8s) * 1.1) ease-out infinite;
+}
+
+.streak-spark-b {
+  animation: streakSparkRise calc(var(--flame-dur, 0.8s) * 1.1) ease-out infinite 0.32s;
+}
+
+.streak-spark-c {
+  animation: streakSparkRise calc(var(--flame-dur, 0.6s) * 0.95) ease-out infinite 0.16s;
+}

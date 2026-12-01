@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ExternalLink, Flag, Globe2, History, Scale } from 'lucide-react';
 import rawDataset from './data/dataset.json';
-import type { ContinentId, Dataset, PlayerStats, SovereigntyScope } from './types';
+import type { ContinentId, Dataset, PlayerStats } from './types';
 import {
   getActiveOrganizationsForYear,
   getResolvedEntitiesForYear,
@@ -27,10 +27,10 @@ export default function App() {
   const [stats, setStats] = useState<PlayerStats>(() => loadStats());
 
   // Shared Timeline & Filters across Play & Museum
+  // Rule: either filter by Continent OR by Organization — EXCEPT 'un' (ONU), which combines freely with any Continent!
   const [year, setYear] = useState<number>(dataset.maxYear);
   const [continent, setContinent] = useState<ContinentId>('all');
-  const [scope, setScope] = useState<SovereigntyScope>('un');
-  const [organizationId, setOrganizationId] = useState<string | null>(null);
+  const [organizationId, setOrganizationId] = useState<string | null>('un');
 
   // Focus / Cross-tab navigation states
   const [isQuizRunning, setIsQuizRunning] = useState(false);
@@ -42,15 +42,28 @@ export default function App() {
   }, [theme]);
 
   const activeOrgs = useMemo(
-    () => getActiveOrganizationsForYear(dataset, year),
-    [year],
+    () => getActiveOrganizationsForYear(dataset, year, continent),
+    [year, continent],
   );
 
-  // Organizations lock automatically whenever a specific continent other than "Todo el mundo" is selected
   const handleChangeContinent = useCallback((nextContinent: ContinentId) => {
     setContinent(nextContinent);
-    if (nextContinent !== 'all') {
+    // Keep 'un' if active (since Continent + ONU is valid), clear any other organization
+    setOrganizationId((prevOrg) => (prevOrg === 'un' ? 'un' : null));
+  }, []);
+
+  const handleChangeOrganization = useCallback((nextOrgId: string | null) => {
+    if (!nextOrgId) {
       setOrganizationId(null);
+      return;
+    }
+    if (nextOrgId === 'un') {
+      // ONU combines with whichever continent is selected
+      setOrganizationId('un');
+    } else {
+      // Any non-UN organization is standalone (resets continent filter to global)
+      setContinent('all');
+      setOrganizationId(nextOrgId);
     }
   }, []);
 
@@ -60,21 +73,18 @@ export default function App() {
     }
   }, [activeOrgs, organizationId]);
 
-  const effectiveOrgId: string | null = continent === 'all' ? organizationId : null;
-
   const pool = useMemo(
     () =>
       getResolvedEntitiesForYear(dataset, year, {
-        continent,
-        organizationId: effectiveOrgId,
-        scope,
+        continent: organizationId && organizationId !== 'un' ? 'all' : continent,
+        organizationId,
       }),
-    [year, continent, effectiveOrgId, scope],
+    [year, continent, organizationId],
   );
 
-  // Full same-year pool used only as fallback distractors when a tiny region (e.g. Antarctica ONU) has < 6 flags
+  // Full same-year pool used only as fallback distractors when a tiny region (e.g. Antarctica) has < 6 flags
   const yearAllPool = useMemo(
-    () => getResolvedEntitiesForYear(dataset, year, { continent: 'all', scope: 'all' }),
+    () => getResolvedEntitiesForYear(dataset, year, { continent: 'all', organizationId: null }),
     [year],
   );
 
@@ -139,13 +149,8 @@ export default function App() {
             activeOrgs={activeOrgs}
             continent={continent}
             onChangeContinent={handleChangeContinent}
-            scope={scope}
-            onChangeScope={setScope}
-            organizationId={effectiveOrgId}
-            onChangeOrganization={(orgId) => {
-              if (orgId) setContinent('all');
-              setOrganizationId(orgId);
-            }}
+            organizationId={organizationId}
+            onChangeOrganization={handleChangeOrganization}
             onRecordAnswer={handleRecordAnswer}
             onPlayingChange={setIsQuizRunning}
             onInspectEntity={handleInspectFromQuiz}
@@ -171,13 +176,8 @@ export default function App() {
             activeOrgs={activeOrgs}
             continent={continent}
             onChangeContinent={handleChangeContinent}
-            scope={scope}
-            onChangeScope={setScope}
-            organizationId={effectiveOrgId}
-            onChangeOrganization={(orgId) => {
-              if (orgId) setContinent('all');
-              setOrganizationId(orgId);
-            }}
+            organizationId={organizationId}
+            onChangeOrganization={handleChangeOrganization}
             inspectedEntityId={inspectedEntityId}
             onInspectEntity={setInspectedEntityId}
             onLaunchCountryChrono={handleLaunchCountryChrono}
@@ -265,16 +265,15 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => {
-                      setScope('un');
                       setContinent('all');
-                      setOrganizationId(null);
+                      setOrganizationId('un');
                       setYear(dataset.maxYear);
                       setActiveTab('museum');
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
                     className="hover:text-[#E11D48] dark:hover:text-[#FB7185] transition-colors"
                   >
-                    Ver clasificación ONU (199)
+                    Ver filtro ONU (199)
                   </button>
                 </li>
               </ul>
@@ -287,10 +286,11 @@ export default function App() {
                 <span>Criterio jurídico y fuentes</span>
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                El alcance <strong>ONU (199)</strong> agrupa los 193 miembros, 2 Estados
+                El filtro <strong>ONU (199)</strong> agrupa los 193 miembros, 2 Estados
                 observadores (Vaticano y Palestina), 2 Estados en libre asociación (Islas Cook y
-                Niue), la Antártida y la Soberana Orden Militar de Malta. <strong>Completo</strong>{' '}
-                añade Estados de reconocimiento limitado, territorios no soberanos y micronaciones.
+                Niue), la Antártida y la Soberana Orden Militar de Malta, y puede combinarse con
+                cualquier continente. <strong>Todo el mundo</strong> sin filtro incluye las 261
+                banderas contemporáneas.
               </p>
               <div className="flex flex-wrap items-center gap-4 pt-1 text-sm font-semibold">
                 <a
